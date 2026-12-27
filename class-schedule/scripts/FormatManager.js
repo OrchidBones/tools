@@ -24,7 +24,7 @@ export default class FormatManager {
                 let finalText = tt;
                 if(course) {
                     try {
-                        finalText = eval('cource.'+tt+'()');
+                        finalText = eval('course.'+tt+'()');
                     } catch(e1) {
                         try {
                             finalText = course.object()[tt];
