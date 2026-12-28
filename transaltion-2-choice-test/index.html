@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翻译学习通 · 在线自测题库</title>
+<style>
+  :root {
+    --primary:#2563eb; --primary-dark:#1d4ed8; --bg:#f1f5f9; --card:#ffffff;
+    --text:#1e293b; --muted:#64748b; --ok:#16a34a; --ok-bg:#dcfce7;
+    --bad:#dc2626; --bad-bg:#fee2e2; --border:#e2e8f0;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 60px; }
+  header { text-align:center; padding:28px 0 8px; }
+  header h1 { font-size:26px; letter-spacing:1px; }
+  header p { color:var(--muted); margin-top:6px; font-size:14px; }
+  .card { background:var(--card); border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.06); padding:26px; margin-top:20px; }
+  .card h2 { font-size:18px; margin-bottom:16px; }
+  .scope-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .scope { border:2px solid var(--border); border-radius:12px; padding:16px 12px; text-align:center; cursor:pointer; transition:.15s; }
+  .scope:hover { border-color:var(--primary); }
+  .scope.active { border-color:var(--primary); background:#eff6ff; }
+  .scope .ico { font-size:26px; }
+  .scope .t { font-weight:600; margin-top:6px; font-size:15px; }
+  .scope .d { color:var(--muted); font-size:12px; margin-top:4px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:18px; }
+  .row label { font-size:14px; color:var(--muted); }
+  select,input[type=number] { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
+  .btn { background:var(--primary); color:#fff; border:none; padding:12px 30px; font-size:16px; border-radius:10px; cursor:pointer; transition:.15s; font-weight:600; }
+  .btn:hover { background:var(--primary-dark); }
+  .btn.secondary { background:#fff; color:var(--primary); border:2px solid var(--primary); }
+  .center { text-align:center; }
+  .qtag { display:inline-block; font-size:12px; color:#fff; background:#6366f1; border-radius:20px; padding:2px 10px; margin-bottom:10px; }
+  .qnum { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .qtext { font-size:16px; line-height:1.8; margin-bottom:16px; white-space:pre-wrap; }
+  .opt { display:block; border:2px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; cursor:pointer; font-size:15px; line-height:1.6; transition:.12s; }
+  .opt:hover { border-color:var(--primary); }
+  .opt.correct { border-color:var(--ok); background:var(--ok-bg); }
+  .opt.wrong { border-color:var(--bad); background:var(--bad-bg); }
+  .opt.disabled { pointer-events:none; opacity:.9; }
+  .feedback { margin-top:12px; font-weight:600; font-size:15px; min-height:22px; }
+  .feedback.ok { color:var(--ok); } .feedback.bad { color:var(--bad); }
+  .progress { height:8px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:18px; }
+  .progress > div { height:100%; background:var(--primary); width:0; transition:width .3s; }
+  .navbtns { display:flex; justify-content:space-between; margin-top:18px; gap:10px; }
+  .score-big { font-size:52px; font-weight:800; color:var(--primary); }
+  .stats { display:flex; justify-content:center; gap:24px; margin:14px 0 6px; flex-wrap:wrap; }
+  .stats div { font-size:14px; color:var(--muted); }
+  .stats b { display:block; font-size:22px; color:var(--text); }
+  .review { margin-top:14px; }
+  .review-item { border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; font-size:14px; }
+  .review-item .rt { font-weight:600; margin-bottom:8px; line-height:1.6; }
+  .badge-ok { color:var(--ok); } .badge-bad { color:var(--bad); }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 翻译学习通 · 在线自测题库</h1>
+    <p>翻译理论 · 汉译英优选 · 英译汉优选 —— 共 90 题，支持专项与综合训练</p>
+  </header>
+
+  <!-- 设置面板 -->
+  <div class="card" id="setup">
+    <h2>① 选择题库范围</h2>
+    <div class="scope-grid" id="scopeGrid">
+      <div class="scope active" data-scope="all"><div class="ico">🎯</div><div class="t">综合训练</div><div class="d">全部 90 题混合出题</div></div>
+      <div class="scope" data-scope="theory"><div class="ico">📖</div><div class="t">理论专项</div><div class="d">翻译理论 &amp; 非译文 35 题</div></div>
+      <div class="scope" data-scope="c2e"><div class="ico">🈳</div><div class="t">汉译英专项</div><div class="d">译文优选（汉译英）27 题</div></div>
+      <div class="scope" data-scope="e2c"><div class="ico">🔤</div><div class="t">英译汉专项</div><div class="d">译文优选（英译汉）28 题</div></div>
+    </div>
+    <h2 style="margin-top:22px;">② 设置题目数量</h2>
+    <div class="row">
+      <label>出题数量：
+        <select id="countSel">
+          <option value="all">全部题目</option>
+          <option value="10">10 题</option>
+          <option value="20" selected>20 题</option>
+          <option value="30">30 题</option>
+          <option value="custom">自定义</option>
+        </select>
+      </label>
+      <label id="customWrap" class="hidden">自定义数量：<input type="number" id="customCount" min="1" value="20" style="width:80px;"></label>
+      <label><input type="checkbox" id="shuffleChk" checked> 随机打乱题目顺序</label>
+    </div>
+    <div class="center" style="margin-top:24px;">
+      <button class="btn" onclick="startQuiz()">开始测试 ▶</button>
+    </div>
+  </div>
+
+  <!-- 答题面板 -->
+  <div class="card hidden" id="quiz">
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="qnum" id="qNum"></div>
+    <div id="qTag"></div>
+    <div class="qtext" id="qText"></div>
+    <div id="optList"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="navbtns">
+      <button class="btn secondary" onclick="quitQuiz()">退出测试</button>
+      <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">下一题 ▶</button>
+    </div>
+  </div>
+
+  <!-- 结果面板 -->
+  <div class="card hidden" id="result">
+    <h2 class="center">测试结果</h2>
+    <div class="center"><div class="score-big" id="scoreBig"></div></div>
+    <div class="stats">
+      <div><b id="stTotal"></b>总题数</div>
+      <div><b id="stRight" style="color:var(--ok)"></b>答对</div>
+      <div><b id="stWrong" style="color:var(--bad)"></b>答错</div>
+      <div><b id="stAcc"></b>正确率</div>
+    </div>
+    <div class="review" id="reviewList"></div>
+    <div class="center" style="margin-top:22px;">
+      <button class="btn" onclick="backToSetup()">再测一次 ↺</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BANK = {"theory": [{"n": 1, "text": "有人提出我国有自成体系的翻译理论，从古代佛经学家提出的\"案本而传\"到____提出的\"信达雅\"，到____提出的\"神似\"，到____提出的\"化境\"构成一个整体。", "options": ["A. 严复；傅雷；钱钟书", "B. 严复；钱钟书；傅雷", "C. 傅雷；钱钟书；严复", "D. 傅雷；严复；钱钟书"], "ans": "A"}, {"n": 2, "text": "中国时政文献的翻译原则是____。", "options": ["A. \"以我为主、融通中外\"", "B. \"意译为主、兼顾融通\"", "C. \"传义为主、审美为辅\"", "D. \"传播为主、兼顾意义\""], "ans": "A"}, {"n": 3, "text": "坚持文化自信是新时代中国文化对外传播的根本要求，而\"____、吸收外来、面向未来\"的文化发展和交流理念更是中国文化发展与对外交流的根本立场。", "options": ["A. 继往开来", "B. 洋为中用", "C. 不忘本来", "D. 文化输出"], "ans": "C"}, {"n": 4, "text": "中国时政文献经常借助隐喻修辞或生活化语言表达具体语义，语言风格独特，语义鲜明，在具体语境下可考虑保留原文词语的语言特色，形象传达原文思想内容。原文：坚定不移\"打虎\"、\"拍蝇\"、\"猎狐\"。译文：We have taken firm action to \"take out tigers\", \"swat flies\", and \"hunt down foxes\". 以下译文采用了____。", "options": ["A. 对应式翻译策略", "B. 具体变抽象的翻译策略", "C. 抽象变具体的翻译策略", "D. 语义融合的翻译策略"], "ans": "A"}, {"n": 5, "text": "茅盾早在1922年就曾写道：\"直译的意义若就浅处说，只是不要改原文的词句；就深处说，则：____。\"", "options": ["A. 不仅要求通顺流畅，而且要求表达原意的风格。", "B. 还求能保留原文的情调与风格。", "C. 只要表现风格的能力。", "D. 只能要求有个风格。"], "ans": "B"}, {"n": 6, "text": "王佐良教授认为：\"翻译者必须是一个真正意义的文化人，不了解语言当中的____，谁也无法真正掌握两种语言。\"", "options": ["A. 文学背景", "B. 语言细节", "C. 社会文化", "D. 历史背景"], "ans": "C"}, {"n": 7, "text": "王克非认为，\"翻译是将一种语言文字所蕴含的意思用另一种语言文字表达出来的____。\"", "options": ["A. 文化活动", "B. 转换活动", "C. 语言活动", "D. 实践活动"], "ans": "A"}, {"n": 8, "text": "时政文献翻译中，____指在译文中使用词汇和语法手段，将原文隐含的逻辑关系明确说明，便于译文读者理解。", "options": ["A. 逻辑显化", "B. 逻辑内化", "C. 具体化", "D. 抽象化"], "ans": "A"}, {"n": 9, "text": "____即对应性翻译策略，指原文与译文的词语所指意义相同，也就是在指称意义、言内意义、语用意义等层面基本对应。这种情况下，可以考虑用原文词汇在译入语中的对应表达进行翻译，传达原文词汇语义内容，如将\"低碳发展\"译成\"low-carbon development\"。", "options": ["A. 形式对应", "B. 动态翻译", "C. 语义对应", "D. 静态翻译"], "ans": "C"}, {"n": 10, "text": "政治文献翻译三大难：一是要保留时政文体的严肃性和准确性；二是要反映中国政治文化的特点；三是要将中国文化介绍给西方读者，达到时政文体宣传功能。概而言之，要有助于不同文化思维、不同意识形态和不同价值观的____。", "options": ["A. 跨文化交际", "B. 跨社会交际", "C. 跨符号交际", "D. 跨语言交际"], "ans": "A"}, {"n": 11, "text": "____指汉语中由抽象词尾(如\"化\"\"性\"\"度\")等附着在具体名词后形成的抽象名词。相比普通名词，这种构词方法更为正式、概括力强，因此在中国时政文献中出现频率较高。", "options": ["A. 词缀化动词", "B. 词缀化抽象名词", "C. 前缀名词", "D. 后缀动词"], "ans": "B"}, {"n": 12, "text": "____指汉语句子中同一主语支配不同动词，这些动词连续使用，形成动宾结构并列出现的形式(动词1+宾语1，动词2+宾语2，……)。", "options": ["A. 连谓句", "B. 多动句", "C. 连动句", "D. 多谓句"], "ans": "C"}, {"n": 13, "text": "语篇衔接指利用替代、省略、重复等词汇或语法手段实现语篇内容前后关联，中国时政文献常常使用____方法实现语篇衔接。", "options": ["A. 替代和省略", "B. 替代和重复", "C. 指代和反复", "D. 重复或省略"], "ans": "D"}, {"n": 14, "text": "\"____\"四字格、三字格使用四字或三字组合词语或短语，形式紧凑、意义明确、节奏鲜明，是中国时政文献语言表述的一个显著特征。", "options": ["A. 短小化", "B. 替代化", "C. 紧凑化", "D. 成语化"], "ans": "D"}, {"n": 15, "text": "鉴于中国时政文献在思想体系、语言表达等方面的特殊性，其翻译要充分考虑中外____方面的差异，强调译文读者的实际接受情况，采取灵活多样的翻译策略，确保原文主旨思想能够为译文读者有效理解。", "options": ["A. 意义、形式、风格", "B. 语言、文化、思维", "C. 词汇、句子、篇章", "D. 历史、文化、环境"], "ans": "B"}, {"n": 16, "text": "语义对应即对应性翻译策略，指原文与译文的词语所指意义相同，也就是在指称意义、言内意义、____等层面基本对应。这种情况下，可以考虑用原文词汇在译入语中的对应表达进行翻译，传达原文词汇语义内容。", "options": ["A. 言外意义", "B. 深层意义", "C. 语用意义", "D. 表层意义"], "ans": "C"}, {"n": 17, "text": "____即解释性翻译策略，指原文词语在译入语中没有直接对应表达，即词义不同或冲突，出现\"对应障碍\"，或者原文词语语义特殊，不宜直接转换为译入语对应表达，需要说明或阐释原文词语的具体内容或思想，使得原文词语内涵更加明确，便于译入语读者理解。", "options": ["A. 意义阐释", "B. 意义转换", "C. 语义翻译", "D. 语义解释"], "ans": "D"}, {"n": 18, "text": "____指原文词汇部分结构的语义内容并不明显，或者词汇形式或语义重复，可以考虑采用省略或压缩的方法，直接表达原文词语的核心内涵，是一种精炼再现语义内涵的方法。", "options": ["A. 语义融合", "B. 语义解释", "C. 语义拓展", "D. 语义转化"], "ans": "A"}, {"n": 19, "text": "____继道安之后创立了一整套译场制度，开集体翻译、集体审校的先河，开意译之先河，主张除\"得大意\"外，还须考虑\"文体\"。将文学元素注入译经，佛教的翻译文学因而渐至成熟。", "options": ["A. 鸠摩罗什", "B. 玄奘", "C. 徐光启", "D. 慧能"], "ans": "A"}, {"n": 20, "text": "严复吸收了中国古代佛经翻译思想的精髓，并结合自己的翻译实践经验，在____译例里鲜明地提出了\"信、达、雅\"的翻译原则和标准。", "options": ["A. 《物竞天择》", "B. 《天演论》", "C. 《适者生存》", "D. 《物种起源》"], "ans": "B"}, {"n": 21, "text": "习近平善于灵活运用生活化、通俗化的语言素材，表达重大而深刻的理念与原则，语言朴实，娓娓道来，用\"大白话\"阐述\"真道理\"，形成了独特的\"____\"风格。", "options": ["A. 大众语言", "B. 群众语言", "C. 百姓语言", "D. 基层语言"], "ans": "B"}, {"n": 22, "text": "To do a good translation is very like to act as a successful matchmaker. The translator must be well acquainted with the ____ and the target language.", "options": ["A. source language", "B. first language", "C. translating language", "D. foreign language"], "ans": "A"}, {"n": 23, "text": "A qualified translator must be also good at linguistics, stylistics and ____, and he had better be a versatile scholar.", "options": ["A. politics", "B. semantics", "C. archaeology", "D. mathematics"], "ans": "B"}, {"n": 24, "text": "André Lefevere held the view that \"Translation is, of course, a ____ of an original text. It reflects a certain ideology and poetics and as much manipulates literature to function in a given way.\"", "options": ["A. rewriting", "B. rendering", "C. repeating", "D. retelling"], "ans": "A"}, {"n": 25, "text": "Cicero did not think it necessary to translate ____. He preserved the general style and force of the language. He did not believe it was my duty to count out words to the reader like coins, but rather to pay them out by weight as it were.", "options": ["A. sentence for sentence", "B. word for word", "C. meaning for meaning", "D. text for text"], "ans": "B"}, {"n": 26, "text": "____ is to reproduce the original literary images in another language so that the reader of the translation may be inspired, moved and aesthetically entertained in the same way as one reads the original.", "options": ["A. Literary translation", "B. Liberal translation", "C. Semantic translation", "D. Free translation"], "ans": "A"}, {"n": 27, "text": "When using AI translation tools for political texts, a translator should mainly ____.", "options": ["A. trust the machine output completely if it reads fluently", "B. focus only on grammar and ignore terminology", "C. critically evaluate and revise the machine output in light of political accuracy and cultural appropriateness", "D. replace all machine translations with literal word-for-word versions"], "ans": "C"}, {"n": 28, "text": "In the translation of political documents, the primary principle is to ____.", "options": ["A. preserve the rhetorical elegance of the source text at all costs", "B. accurately convey the political stance and core meaning of the original", "C. adapt the content freely to suit the target reader's ideology", "D. replace culture-specific terms with simple everyday expressions"], "ans": "B"}, {"n": 29, "text": "Which of the following best describes a typical linguistic feature of Chinese political documents?", "options": ["A. Frequent use of slang and colloquial idioms", "B. Heavy reliance on parallel structures and four-character expressions", "C. Preference for long passive constructions with omitted agents", "D. Avoidance of repeated keywords and fixed formulations"], "ans": "B"}, {"n": 30, "text": "When translating \"中国特色社会主义\" into English, the most appropriate rendering is ____.", "options": ["A. Chinese-style socialism", "B. socialism with Chinese characteristics", "C. socialism in the Chinese way", "D. China's characteristic socialism"], "ans": "B"}, {"n": 31, "text": "In Eco-translatology, the translator's adaptation and selection are mainly carried out in which three dimensions?", "options": ["A. Linguistic, cultural, and communicative dimensions", "B. Political, economic, and social dimensions", "C. Semantic, syntactic, and phonological dimensions", "D. Literal, free, and adaptive dimensions"], "ans": "A"}, {"n": 32, "text": "Compared with English, Chinese political discourse tends to ____.", "options": ["A. rely more on explicit logical connectives", "B. use more hypotaxis (subordination) than parataxis (coordination)", "C. employ more paratactic structures with implicit logical relations", "D. prefer shorter sentences with fewer modifiers"], "ans": "C"}, {"n": 33, "text": "In terms of hypotaxis and parataxis, English political texts generally differ from Chinese ones in that English tends to ____.", "options": ["A. rely more on implicit logical relations between clauses", "B. use more explicit connective devices and subordination", "C. avoid complex sentence structures altogether", "D. depend more on four-character parallel phrases"], "ans": "B"}, {"n": 34, "text": "Which of the following is a key step in evaluating machine translation of political texts?", "options": ["A. Accepting the machine output as long as it is grammatically correct", "B. Checking whether the machine version preserves political terminology and stance accurately", "C. Replacing all machine-generated terms with literary expressions", "D. Ignoring cultural connotations to ensure fluency"], "ans": "B"}, {"n": 35, "text": "Which of the following is the most distinctive stylistic feature of Chinese political documents in terms of sentence organization?", "options": ["A. Frequent use of inverted word order for emphasis", "B. Extensive use of parallel and balanced structures", "C. Preference for fragmented short clauses without connectives", "D. Heavy reliance on rhetorical questions"], "ans": "B"}], "c2e": [{"n": 1, "text": "习惯一旦形成，要改掉它是困难的，有时是不可能的。所以我们在形成习惯的时候要小心谨慎，这一点是非常重要的。", "options": ["A. Once formed, it is hard, sometimes even impossible to get rid of it. Therefore, it is of great importance for us to take caution in training a habit.", "B. Once formed, it is hard to get rid of it, and sometimes even impossible. Therefore, we should take caution in training a habit, which is very important.", "C. Once it formed, it is hard to change it, and sometimes even impossible. Therefore, we should be careful in forming a habit, which is very important.", "D. Once it formed, it is hard to change it, and sometimes it even impossible. Therefore, we should take care in forming a habit, which is very important."], "ans": "A"}, {"n": 2, "text": "村东头的王大妈来了，受坏人欺骗的村民们也来了。", "options": ["A. Aunt Wang dwelt at the eastern end of the village came there, and the villagers had been deceived by the scoundrel also came.", "B. Aunt Wang who dwelt at the eastern end of the village came there, and the villagers who had been deceived by the scoundrel also came.", "C. There came Aunt Wang who dwelt at the eastern end of the village, and also came the villagers who had been deceived by the scoundrel.", "D. Aunt Wang from the eastern end of the village came there, and the villagers had been deceived by the scoundrel also came."], "ans": "C"}, {"n": 3, "text": "不调戏妇女，不虐待俘虏。", "options": ["A. Do not take liberties with women, Do not ill-treat captives.", "B. Don't take liberties with women; Don't ill-treat captives.", "C. Do not take liberties with women. Do not ill-treat captives.", "D. Don't insult any women, Don't abuse captives."], "ans": "C"}, {"n": 4, "text": "大陆和台湾虽然尚未统一，但同属一个中国，是不可分割的整体。", "options": ["A. Although the mainland and Taiwan are yet to reunited, they belong to one China, which is an indivisible whole.", "B. Although the mainland and Taiwan are yet to be reunited, they belong to one and the same China, which is an indivisible whole.", "C. The mainland and Taiwan are yet to be united, but they belong to one China, and it is an indivisible whole.", "D. The mainland and Taiwan are yet to united, but they belong to one China, and they are an indivisible whole."], "ans": "B"}, {"n": 5, "text": "中国共产党领导是中国特色社会主义最本质的特征，是中国特色社会主义制度的最大优势。", "options": ["A. Party leadership is the defining feature of socialism with Chinese characteristics and the greatest strength of China's socialist system.", "B. Party leadership is the fundamental feature of socialism with Chinese characteristics and the greatest advantage of China's socialist system.", "C. Party leadership is the basic feature of socialism with Chinese characteristics and the greatest priority of China's socialist system.", "D. Party leadership is the essential feature of socialism with Chinese characteristics and the greatest power of China's socialist system."], "ans": "A"}, {"n": 6, "text": "中国改革经过30多年，已进入深水区，可以说，容易的、皆大欢喜的改革已经完成了，好吃的肉都吃掉了，剩下的都是难啃的硬骨头。", "options": ["A. China's reform has been pushed ahead for more than 30 years and has entered deep waters. It can be said that the easy part of the job has been done to the satisfaction of all. What is left are tough bones that are hard to chew.", "B. Having been pushed ahead for more than 30 years, China's reform has entered uncharted waters. It can be said that the easy part of the job has been done to the satisfaction of all. What is left are tough bones that are hard to chew.", "C. Having been pushed ahead for more than 30 years, China's reform has entered deep waters. It can be said that the easy part of the job has been done to the satisfaction of all. What is left are hard bones that are difficult to bite.", "D. China's reform has been pushed ahead for more than 30 years and has entered deep waters. It can be said that the easy part of the job has been done satisfactorily. What is left are hard bones that are difficulty to chew."], "ans": "B"}, {"n": 7, "text": "中国人民相信，山再高，往上攀，总能登顶；路再长，走下去，定能到达。", "options": ["A. It is our firm belief that no matter how high a mountain is, if we keep climbing, we will reach the top; no matter how long a road is, if we keep walking, we will reach the destination.", "B. Chinese believe that the mountain is high, but if we keep climbing, we will reach the top; the road is long, but if we keep walking, we will reach the destination.", "C. Chinese believe that we can climb up high mountains and reach the destination of long roads.", "D. It is our firm belief that the mountain is high, but if we keep climbing, we will reach the top; the road is long, but if we keep walking, we will reach the destination."], "ans": "A"}, {"n": 8, "text": "古之学者必有师。师者，所以传道、授业、解惑也。", "options": ["A. Ancient scholars must have teachers. A teacher passes Taoism, spread knowledge and kill puzzles.", "B. Ancient scholars certainly had teachers. A teacher is one who passes on the truth, imparts knowledge and solves puzzles.", "C. Old scholars must have teachers. A teacher passes Taoism, spread knowledge, interpret puzzles.", "D. Old scholars certainly had teachers. A teacher hands down the truth, imparts knowledge and explain puzzles."], "ans": "B"}, {"n": 9, "text": "使市场在资源配置中起决定性作用、更好发挥政府作用，既是一个重大理论命题，又是一个重大实践命题。", "options": ["A. Let the market play the decisive role in allocating resources, while allowing the government to better perform its functions. This is a theoretical and practical issue of great importance.", "B. We should let the market play the decisive role in allocating resources, while allowing the government to better perform its functions. This is a theoretical and practical issue of great importance.", "C. We should let the market play the key role in allocating resources and let the government better perform its functions. This is a theoretical and practical issue of great importance.", "D. Let the market play the decisive role in allocating resources, while allowing the government to better perform its functions. This is a theoretical issue and practical issue of great importance."], "ans": "B"}, {"n": 10, "text": "中国特色社会主义是不是好，要看事实，要看中国人民的判断，而不是看那些戴着有色眼镜的人的主观臆断。", "options": ["A. Whether socialism with Chinese characteristics is good or not, we should look to the facts and listen to the voices of the Chinese people - not to the subjective judgment of those who look at China through a distorted lens.", "B. Whether socialism with Chinese characteristics is good or not, we should look to the facts and listen to the voices of the Chinese people - not to the subjective judgment of those who look at China through a colored lens.", "C. To tell whether socialism with Chinese characteristics is good or not, we should look to the truth and listen to the judges of the Chinese people - not to the false judgment of those who see China through colorful glasses.", "D. To judge whether socialism with Chinese characteristics is good or not, we should look to the facts and listen to the voices of the Chinese people - not to the subjective judgment of those who look at China through a distorted lens."], "ans": "D"}, {"n": 11, "text": "只要我们切实尊重和有效实施宪法，人民当家作主就有保证，党和国家事业就能顺利发展。", "options": ["A. As long as we respect and implement the Constitution, the people will be able to be masters of the country, and the cause of the Party and the state will be able to progress smoothly.", "B. As long as we respect the Constitution and implement the Constitution, the people will be able to master the country, and the cause of the Party and the state will progress smoothly.", "C. If we respect the Constitution and implement the Constitution, the people will be the master of the country, and the Party and the state will progress smoothly.", "D. If we respect the Constitution and implement the Constitution, the people will be able to master the country, so the cause of the Party and the state will progress smoothly."], "ans": "A"}, {"n": 12, "text": "他说他的老师很赞赏他的作文，但我要听他的老师亲口说。我看他是王婆卖瓜，自卖自夸。", "options": ["A. He said that his teacher praised his essay, but I would rather hear his teacher tell me. He is just Aunt Wang who blew big words.", "B. He said that his teacher considered his essay brilliant, but I would rather hear it from his teacher's own mouth. Every potter praises his own pot.", "C. He said that his teacher praised his essay, but I would rather hear his teacher tell me with his own mouth. He is just Granny Wang who blew big words.", "D. Though he said that his teacher praised his essay, I would rather hear his teacher tell me with his own mouth. He is just Granny Wang who sold big melons."], "ans": "B"}, {"n": 13, "text": "我这一宝押错了地方。嫁鸡随鸡，什么也甭说了。", "options": ["A. I place my bet on a wrong place. As they say, marry a chicken and spend your life as a chicken. There's nothing more I can say.", "B. I place my bet on a losing number. As they say, marry a rooster and spend your life as a hen. There's nothing more I can say.", "C. I set my bet on a wrong number. As they say, marry a man and spend your life as a man. There's nothing more I can do about it.", "D. I set my bet on a wrong place. As they say, marry a rooster and spend your life like a rooster. So I am willing to accept my life."], "ans": "B"}, {"n": 14, "text": "江山就是人民、人民就是江山，打江山、守江山，守的是人民的心。", "options": ["A. This country is its people; the people are the country. As we have fought to establish and consolidate our leadership over the country, we have in fact been fighting to earn and keep the people's support.", "B. The rivers and mountains are the people; the people are rivers and mountains. As we have fought to establish and consolidate our leadership over the country, we have in fact been fighting to earn and keep the people's heart.", "C. Jiang & Shan is the people; the people is Jiang & Shan. As we have fought to establish and consolidate our leadership over the country, we have in fact been fighting to earn and keep the people's applaud.", "D. The nation is its people; the people are the nation. As we have fought to establish and consolidate our leadership over the people, we have in fact been fighting to earn and keep the people's heart."], "ans": "A"}, {"n": 15, "text": "要把乡村振兴战略这篇大文章做好，必须走城乡融合发展之路。", "options": ["A. We must pursue integrated urban-rural development for the rural revitalization article to be successful.", "B. We must write a successful article of rural rejuvenation and pursue integrated urban-rural development path.", "C. We must pursue integrated urban-rural development for the rural revitalization strategy to be successful.", "D. We must write a wonderful article on rural rejuvenation and pursue cooperative urban-rural development road."], "ans": "C"}, {"n": 16, "text": "人民军队为党和人民建立了不朽功勋，是保卫红色江山、维护民族尊严的坚强柱石。", "options": ["A. The people's military has made indelible achievements on behalf of the Party and the people. It is a strong pillar for safeguarding our socialist country and preserving national dignity.", "B. The people's military has made great achievements for the Party and the people. It is a strong pillar for safeguarding our red country and national fame.", "C. The people's army has made dramatic achievements for the Party and the people. It is a strong pillar for safeguarding our red rivers and mountains and national fame.", "D. The people's military has made credible achievements on behalf of the Party and the people. It is a strong pillar for safeguarding our red rivers and mountains and national fame."], "ans": "A"}, {"n": 17, "text": "走和平发展道路，是中华民族优秀文化传统的传承和发展，也是中国人民从近代以后苦难遭遇中得出的必然结论。", "options": ["A. Pursuing peaceful development is what the fine traditional Chinese culture calls for, and it is a natural choice made by the Chinese people who have suffered so much in modern times.", "B. Walking a peaceful road is what the fine traditional Chinese culture needs, and it is a necessary conclusion made by the Chinese people who have suffered a lot in modern times.", "C. Walking a peaceful way is what excellent traditional Chinese culture requires. It is a necessary choice made by the Chinese people that suffered a lot since modern times.", "D. Seeking a peaceful road is good traditional Chinese culture needs. It is a necessary choice made by the Chinese people that suffered a lot since modern times."], "ans": "A"}, {"n": 18, "text": "一副药方不可能包治百病，一种模式也不可能解决所有国家的问题。", "options": ["A. Just as one does not expect a single prescription to cure all diseases, one should not expect a particular model of development to fit all countries.", "B. Just like one does not expect a single pill to cure a hundred diseases, one should not expect a particular model of development to fit all countries.", "C. Just like it does not expect a single pill to cure all diseases, it should not expect a typical model of development to fit all countries.", "D. Just as it does not expect a single pill to cure all diseases, it should not expect a particular model of development to fit all countries."], "ans": "A"}, {"n": 19, "text": "需要指出的是，\"一带一路\"建设是全新的事物，在合作中有些不同意见是完全正常的。", "options": ["A. It must be pointed out that as the BRI is a new initiative, it is perfectly natural to have different views.", "B. It needs to point out that as the BRI is a new initiative, it is perfectly natural to have different views.", "C. It needs to point out that the BRI is a new initiative and it is perfectly natural to have different views.", "D. We must point out that the BRI is a new initiative and it is common to have different views."], "ans": "A"}, {"n": 20, "text": "曲曲折折的荷塘上面，弥望的是田田的叶子。叶子出水很高，像亭亭的舞女的裙。", "options": ["A. You can see leaves covering winding margins of the pool, which rose high out of the green water like elegant skirts of dancing beauties.", "B. On the winding pond, you can see leaves above water and they look like girls' dancing skirt.", "C. As far as eyes could see, the pool with its winding margin was covered with trim leaves, which rose high out of the water like the flared skirts of dancing girls.", "D. On the winding pool, you can see many leaves that higher than water and they look like dancing girls."], "ans": "C"}, {"n": 21, "text": "高质量发展是全面建设社会主义现代化国家的首要任务。", "options": ["A. High-quality development is the primary task to build a socialist modern country.", "B. High-quality development is the foremost task to build a socialist modern country.", "C. To build a modern socialist country, we must achieve high-quality development.", "D. To build a modern socialist country in all respects, we must, first and foremost, pursue high-quality development."], "ans": "D"}, {"n": 22, "text": "这样确保党永远不变质、不变色、不变味。", "options": ["A. By doing so, we have ensured that the Party will never change its quality, its color, or its smell.", "B. By doing so, we have ensured that the Party will always be in red.", "C. By doing so, we have ensured that the Party will never change its nature, its conviction, or its character.", "D. In this way, the Party will always keep its quality, its color and its style."], "ans": "C"}, {"n": 23, "text": "全党同志务必不忘初心、牢记使命，务必谦虚谨慎、艰苦奋斗。", "options": ["A. It is imperative that our Party never forget our original heart and mission, that we always be modest, cautious, and diligent.", "B. It is imperative that all of us in the Party never forget our original aspiration and founding mission and that we always stay modest, prudent, and hard-working.", "C. It is necessary that all of us in the Party never forget our original heart and great mission and are modest, prudent, and hard-working.", "D. The whole party must never forget our original heart and great mission and are modest, prudent, and hard-working."], "ans": "B"}, {"n": 24, "text": "坚持党指挥枪、建设自己的人民军队，是党在血与火的斗争中得出的颠扑不破的真理。", "options": ["A. At the point that it was engaged in violent struggle, the Party came to recognize the irrefutable truth that it must command the gun and build a people's military of its own.", "B. It must control the gun and make a people's military of its own. It is the irrefutable truth that was engaged in violent struggle.", "C. The Party must command the gun and build a people's military of its own. It is the unshakable truth that was engaged in violent struggle.", "D. Follow the Party's direction and be the people's military. It was the truth that we learned from violence."], "ans": "A"}, {"n": 25, "text": "他从自行车上摔下来，左腿瘸了。", "options": ["A. He fell off the bike and his left leg became lame.", "B. He threw himself off the bike and his left leg became paralyzed.", "C. He fell off the bike and became lame in the left leg.", "D. He fell off the bicycle and his left leg became paralyzed."], "ans": "C"}, {"n": 26, "text": "一花独放不是春，百花齐放春满园。", "options": ["A. A single flower does not make a spring, and blossoming flowers stand for the coming of the spring.", "B. A flower blossoms alone does not foretell a spring.", "C. A flower blossoms doesn't mean spring, but hundreds of flowers.", "D. A single flower does not make a spring."], "ans": "D"}, {"n": 27, "text": "由于作者水平有限，本书错误、缺点在所难免，希望读者批评指正。", "options": ["A. Suggestions for improvements will be greatly received.", "B. Owing to the author's limited level, this book is full of mistakes or omissions. We welcome suggestions and criticisms.", "C. Because of the author's limited level, this book is full of mistakes or omissions. We welcome suggestions and criticisms.", "D. Thanks to the author's limited level, this book is full of mistakes or omissions. We welcome suggestions and criticisms."], "ans": "A"}], "e2c": [{"n": 1, "text": "He is too arrogant, and we must cut his comb.", "options": ["A. 他太狂妄了，我们得煞一煞他的威风。", "B. 他太狂妄了，我们得折断他的梳子。", "C. 他太自大了，我必须砍断他的头。", "D. 他太自大了，我必须让他臣服于我。"], "ans": "A"}, {"n": 2, "text": "Mark made signs with his hands and move his mouth soundlessly to show that walls have ears.", "options": ["A. 马克打着手势，又努努嘴，叫我们小声点。", "B. 马克打着手势，又努努嘴，以示隔墙有耳。", "C. 马克用手示意，又拱拱嘴，叫我务必安静。", "D. 马克用手示意，又拱拱嘴，叫我听隔壁说话。"], "ans": "B"}, {"n": 3, "text": "He drew a long face all day yesterday, and I have no idea what happened to him.", "options": ["A. 昨天他一整天脸拉得老长，我不知道谁惹他了。", "B. 昨天他一整天都拉长了脸，我不知道他怎么了。", "C. 昨天他一整天阴着脸，我不知道他遇到什么事了。", "D. 昨天他一整天都格外兴奋，我不知道有什么喜事。"], "ans": "C"}, {"n": 4, "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", "options": ["A. 举世公认的真理就是一个拥有一大笔财产的单身男人，必定想娶一个女人做太太。", "B. 说真的，一个单身男人拥有一大笔财产，必须娶一个女人做太太。", "C. 这是真的，一个单身男人拥有一大笔财产，必定想娶一个女人做太太。", "D. 举世公认，一个拥有一大笔财产的单身男人，必定想娶一个女人做太太，这已成为一条真理。"], "ans": "D"}, {"n": 5, "text": "All of the heat supplied to the engine is not converted into useful work.", "options": ["A. 并非供给热机的所有热量都被转变为有用的功。", "B. 所有供给热机的热量都没有被转变为有用的功。", "C. 所有供给热机的热量都做了功。", "D. 所有供给热机的热量都没做功。"], "ans": "A"}, {"n": 6, "text": "Pulling one of the leafy branches downward, I hang the bucket on it with the hook.", "options": ["A. 我拉下一根多叶的树枝，用钩子把桶挂在上面。", "B. 拉下一条叶子多的树枝，我把桶挂到了树枝上。", "C. 拉下许多枝繁叶茂的树枝之一，我把桶挂在了带钩子的树枝上。", "D. 我拉下一根多叶的树枝，然后把桶挂在了带钩子的树枝上。"], "ans": "A"}, {"n": 7, "text": "She had spent a sleepless night, and rising early, had stood, wrapped up, at her window, with the cool air blowing on her face, to watch the dawn.", "options": ["A. 她度过了一个兴奋的晚上，早早起床包成一团，站在窗户边眺望黎明，风吹打在脸上。", "B. 她一宵无眠，早早起身，披上毯子，迎着拂面的凉风，凭窗眺望黎明。", "C. 她辗转未眠，早起吹风，颤颤巍巍的。", "D. 为了观看黎明，她晚上没睡觉，一大早起床，任凭风吹浪打。"], "ans": "B"}, {"n": 8, "text": "I buried my head under the miserable sheet and rug, and cried like a child.", "options": ["A. 我把头埋在悲惨的被单和毯子下面，像孩子样地哭了起来。", "B. 我把头埋在仿佛感染了我悲惨心情的被单和毯子里，像孩子样地哭了起来。", "C. 我非常难过，一头扎进被单和毯子里，像孩子一样哭了起来。", "D. 我钻进被窝，裹着悲惨的床单和毯子，哭得天昏地暗，地动山摇。"], "ans": "C"}, {"n": 9, "text": "I am afraid that my success as a painter was just a flash in the pan.", "options": ["A. 我担心不成功，毕竟画家这份职业是吃青春饭的。", "B. 我担心我的绘画天赋会瞬间蒸发。", "C. 我担心不成功，作为画家的心情好似热锅上的蚂蚁。", "D. 我担心我当画家的成功只是昙花一现。"], "ans": "D"}, {"n": 10, "text": "Party officials worked long hours on meager food, in cold caves, by dim lamps.", "options": ["A. 党的干部每天长时间工作，吃的是粗茶淡饭，住的是冰冷的窑洞，点的是黯淡的油灯。", "B. 党的干部每天依靠粗茶淡饭、冰冷的窑洞、黯淡的油灯而长时间工作。", "C. 党的干部每天吃简餐、住冷窟、点暗灯、工作长。", "D. 党的干部每天长时间工作，品美餐，住窑洞，点油灯。"], "ans": "A"}, {"n": 11, "text": "Peter does annoy me, coming around here all the time. Talk of the devil! That's probably him at the door now.", "options": ["A. 彼得真是惹怒了我，老是围着我转，说起魔鬼，魔鬼就来，那或许就是他站在门口。", "B. 彼得真令我讨厌，老是到这儿来。说曹操，曹操到！在门口的可能就是他。", "C. 彼得真讨厌，老是围着我，魔鬼来了，在门口的就是他。", "D. 彼得真惹怒了我，老是围着我转，简直就是魔鬼，那或许就是他站在门口。"], "ans": "B"}, {"n": 12, "text": "All goes on for the best here and I am enjoying it quite a lot. They say I take to it like a duck to water.", "options": ["A. 这儿的一切都很顺利，我非常喜欢。他们说我像鸭子潜入水中。", "B. 这里最好了，我非常喜欢，他们说最适合我。", "C. 这儿的一切都很好，我感到很惬意。他们说我真有点如鱼得水。", "D. 这里最好了，我非常欣慰，他们说我像进了天堂。"], "ans": "C"}, {"n": 13, "text": "She wondered whether her outspokenness might be a liability to Franklin.", "options": ["A. 她怀疑自己口无遮拦，是否会得到富兰克林的得力支持。", "B. 她怀疑自己口无遮拦，富兰克林是否靠得住他。", "C. 她怀疑自己口无遮拦，是否会得到富兰克林的可靠支持。", "D. 她怀疑自己那么心直口快，是否会成为富兰克林的包袱。"], "ans": "D"}, {"n": 14, "text": "He'll eat the bitter fruit of his own making if he doesn't stop doing that.", "options": ["A. 他坚持那样做的话将会自食其果。", "B. 如果他不停止，他将会吃大亏。", "C. 他如果不停下来，一定会遇到麻烦。", "D. 他如果还作恶多端，将会自食恶果。"], "ans": "A"}, {"n": 15, "text": "In order to get a great amount of water power, we need large pressure and current.", "options": ["A. 为了得到巨大的水力，我们就需要高水压和大水量。", "B. 要得到巨大的水力，就需要高水压和大水量。", "C. 为了得到巨大的水量，我们需要大水压和大水流。", "D. 要得水，先加压。"], "ans": "B"}, {"n": 16, "text": "As soon as he stepped off the plane he began to talk a mile a minute, telling us all about his holiday.", "options": ["A. 他一走下飞机，就口若悬河，唾沫横飞，告诉我们他度假的全部经过。", "B. 他一走下飞机，就像连珠炮似的说个不停，告诉我们他度假的全部经过。", "C. 他一走出飞机，就开始说三拉四，告诉我们他的度假经历。", "D. 他一下飞机，就开始卖弄口才，分享他的假期经历。"], "ans": "B"}, {"n": 17, "text": "The sun sets regularly on the Union Jack these days, but never on the English language.", "options": ["A. 现在，太阳从英国国旗上有规律地落下，但是英语却不是这种情况。", "B. 太阳有规律地在\"杰克联盟\"上落下，但是这些年英语却仍然流行着。", "C. 现在，英国已不再是个\"日不落\"帝国了，但英语却仍然广泛流行使用着。", "D. 现在，太阳在\"杰克联盟\"上有规律地落下，但英语却仍然流行着。"], "ans": "C"}, {"n": 18, "text": "Education is not the filling of a pail, but the lighting of a fire.", "options": ["A. 教育不是填满，而是照亮。", "B. 教育不是注满一桶水，而是点燃一把火。"], "ans": "B"}, {"n": 19, "text": "The function of education is to teach one to think intensively and to think critically.", "options": ["A. 教育的作用是教人广泛思考、批评、熟虑。", "B. 教育的作用是教会人深入地思考、批判性地思考。"], "ans": "B"}, {"n": 20, "text": "A teacher who is attempting to teach without inspiring the pupil with a desire to learn is hammering on cold iron.", "options": ["A. 教师如果不激发学生的学习欲望而试图教学，就是在锤打冷铁。", "B. 教学不能激发学生学习欲望的老师无异于铁皮匠人。"], "ans": "A"}, {"n": 21, "text": "The roots of education are bitter, but the fruit is sweet.", "options": ["A. 虽然教育的树根苦如药，但是教育的果实甜如蜜。", "B. 教育之根苦，教育之果甜。"], "ans": "A"}, {"n": 22, "text": "It is the mark of an educated mind to be able to entertain a thought without accepting it.", "options": ["A. 受过良好教育的标志就是能容纳自己不认可的观点。", "B. 受教育的头脑的标志，是能够接受一种思想而不去采纳它。"], "ans": "A"}, {"n": 23, "text": "He drew a long face all day yesterday, and I have no idea what happened to him.", "options": ["A. 昨天他一整天脸拉得老长，我不知道谁惹他了。", "B. 昨天他一整天都拉长了脸，我不知道他怎么了。", "C. 昨天他一整天阴着脸，我不知道他遇到什么事了。", "D. 昨天他一整天都格外兴奋，我不知道有什么喜事。"], "ans": "C"}, {"n": 24, "text": "The subtle difference between the two paintings is only discernible to those with a discerning eye for art.", "options": ["A. 唯有具备艺术鉴赏力的人方能察觉这两幅画之间的微妙差异。", "B. 这两幅画之间的细微差别只有那些对艺术有敏锐眼睛的人才能看出来。", "C. 细微差别在这两幅画之间，只有那些有一只艺术眼睛的人才能看出来。", "D. 画质差异，唯眼可见。"], "ans": "A"}, {"n": 25, "text": "The company's decision to downsize was met with widespread discontent among employees, who felt that they had been loyal and hardworking only to be betrayed.", "options": ["A. 公司决定减产引起了员工们广泛的不满，觉得自己忠诚和努力遭到了背叛。", "B. 公司的裁员决定引发了员工的普遍不满，因为他们觉得自己向来忠诚、勤勉，却换得背叛。", "C. 公司的缩减决定被员工广泛反对，因为他们感到自己的忠诚和勤奋得到的是背叛。", "D. 公司决定裁员在雇员之间引发巨大的厌恶，因为他们觉得自己忠诚能干缺被背叛了。"], "ans": "B"}, {"n": 26, "text": "In the wake of the scandal, her reputation was tarnished, and she found it increasingly difficult to regain the trust of her colleagues and the public.", "options": ["A. 丑闻发生后，她的名声受到了玷污，她发现越来越难以重新获得同事和公众的信任。", "B. 丑闻发布后，她名声受损，发现很难重获同事和公众信任。", "C. 丑闻曝光后，她的名誉受损严重，发现愈发难以重获同事与公众的信赖。", "D. 丑闻醒来后，她的名声被玷污，而且她发现越来越难以重新赢得她的同事和公众的信任。"], "ans": "C"}, {"n": 27, "text": "The artist's use of vibrant colors and bold brushstrokes imbues his paintings with a sense of energy and movement, making them come alive on the canvas.", "options": ["A. 艺术家使用鲜艳的色彩和大胆的笔触，使他的画作充满了能量和动感，使它们在画布上栩栩如生。", "B. 艺术家对鲜艳的色彩和大胆的笔触的使用，使他的画作充满了能量和运动感，使它们在画布上栩栩如生。", "C. 艺术家大胆使用鲜艳的色彩和笔触，使他的画作充满了能量和动态，使它们在画布上有了生命。", "D. 艺术家巧妙地运用鲜明的色彩与大胆的笔触，为画作注入了勃勃生机与动感，使得画中之物仿佛跃然布上，栩栩如生。"], "ans": "D"}, {"n": 28, "text": "It must be pointed out that as the BRI is a new initiative, it is perfectly natural to have different views.", "options": ["A. 它需要被清楚地指出来，金砖国家是全新的事务，有不同观点也是完美的。", "B. 必须清楚地指出，金砖国家是全新的组织，有不同观点很正常。", "C. 需要说明的是，\"BRI\"是新倡议，自然有不同的观点。", "D. 需要指出的是，\"一带一路\"建设是全新的事物，在合作中有些不同意见是完全正常的。"], "ans": "D"}]};
+const SCOPE_NAMES = {all:"综合训练", theory:"理论专项", c2e:"汉译英专项", e2c:"英译汉专项"};
+const TAG_NAMES = {theory:"理论·非译文", c2e:"汉译英", e2c:"英译汉"};
+
+let scope = "all", questions = [], cur = 0, rightCnt = 0, answers = [];
+
+document.querySelectorAll(".scope").forEach(el => {
+  el.addEventListener("click", () => {
+    document.querySelectorAll(".scope").forEach(s => s.classList.remove("active"));
+    el.classList.add("active");
+    scope = el.dataset.scope;
+  });
+});
+document.getElementById("countSel").addEventListener("change", e => {
+  document.getElementById("customWrap").classList.toggle("hidden", e.target.value !== "custom");
+});
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildPool() {
+  let pool = [];
+  if (scope === "all") {
+    pool = [
+      ...BANK.theory.map(x => ({...x, cat:"theory"})),
+      ...BANK.c2e.map(x => ({...x, cat:"c2e"})),
+      ...BANK.e2c.map(x => ({...x, cat:"e2c"}))
+    ];
+  } else {
+    pool = BANK[scope].map(x => ({...x, cat:scope}));
+  }
+  return pool;
+}
+
+function startQuiz() {
+  let pool = buildPool();
+  const sel = document.getElementById("countSel").value;
+  let count = sel === "all" ? pool.length : (sel === "custom" ? parseInt(document.getElementById("customCount").value) || 20 : parseInt(sel));
+  count = Math.min(count, pool.length);
+  if (document.getElementById("shuffleChk").checked) pool = shuffle(pool);
+  questions = pool.slice(0, count);
+  cur = 0; rightCnt = 0; answers = [];
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[cur];
+  document.getElementById("qNum").textContent = `第 ${cur + 1} / ${questions.length} 题 · ${SCOPE_NAMES[scope]}`;
+  document.getElementById("qTag").innerHTML = scope === "all" ? `<span class="qtag">${TAG_NAMES[q.cat]}</span>` : "";
+  document.getElementById("qText").textContent = q.text;
+  document.getElementById("progBar").style.width = (cur / questions.length * 100) + "%";
+  const fb = document.getElementById("feedback");
+  fb.textContent = ""; fb.className = "feedback";
+  const list = document.getElementById("optList");
+  list.innerHTML = "";
+  q.options.forEach(opt => {
+    const letter = opt.trim()[0];
+    const div = document.createElement("div");
+    div.className = "opt";
+    div.textContent = opt;
+    div.onclick = () => pick(div, letter, q);
+    list.appendChild(div);
+  });
+  const nb = document.getElementById("nextBtn");
+  nb.classList.add("hidden");
+  nb.textContent = (cur === questions.length - 1) ? "查看结果 ✓" : "下一题 ▶";
+}
+
+function pick(el, letter, q) {
+  const opts = document.querySelectorAll("#optList .opt");
+  opts.forEach(o => o.classList.add("disabled"));
+  const correct = letter === q.ans;
+  answers.push({q, picked: letter, correct});
+  if (correct) { rightCnt++; el.classList.add("correct"); }
+  else {
+    el.classList.add("wrong");
+    opts.forEach(o => { if (o.textContent.trim()[0] === q.ans) o.classList.add("correct"); });
+  }
+  const fb = document.getElementById("feedback");
+  fb.textContent = correct ? "✅ 回答正确！" : `❌ 回答错误，正确答案是 ${q.ans}。`;
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  cur++;
+  if (cur >= questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("scoreBig").textContent = rightCnt + " / " + questions.length;
+  document.getElementById("stTotal").textContent = questions.length;
+  document.getElementById("stRight").textContent = rightCnt;
+  document.getElementById("stWrong").textContent = questions.length - rightCnt;
+  document.getElementById("stAcc").textContent = Math.round(rightCnt / questions.length * 100) + "%";
+  const rl = document.getElementById("reviewList");
+  rl.innerHTML = "";
+  const wrongs = answers.filter(a => !a.correct);
+  if (wrongs.length === 0) {
+    rl.innerHTML = '<p class="center" style="color:var(--ok);font-weight:600;">🎉 全部答对，太棒了！</p>';
+  } else {
+    rl.innerHTML = `<h2 style="margin-bottom:12px;">错题回顾（${wrongs.length} 题）</h2>`;
+    wrongs.forEach((a, i) => {
+      const q = a.q;
+      const item = document.createElement("div");
+      item.className = "review-item";
+      item.innerHTML = `<div class="rt"><span class="badge-bad">✗</span> ${i + 1}. ${q.text.length > 120 ? q.text.slice(0, 120) + "…" : q.text}</div>
+        <div>你的答案：<b class="badge-bad">${q.options.find(o => o.trim()[0] === a.picked) || a.picked}</b></div>
+        <div>正确答案：<b class="badge-ok">${q.options.find(o => o.trim()[0] === q.ans)}</b></div>`;
+      rl.appendChild(item);
+    });
+  }
+}
+
+function quitQuiz() { if (confirm("确定要退出本次测试吗？已答题目将作废。")) backToSetup(); }
+function backToSetup() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("setup").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
