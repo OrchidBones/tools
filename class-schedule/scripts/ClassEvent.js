@@ -1,15 +1,18 @@
-
 /**
  * ClassEvent
  */
 
 class ClassEvent {
     constructor(object, day, time, classroom) {
-        this._data = object;
+        this._data = object || {};
         this._day = day;
         this._time = time;
         this._classroom = classroom;
         this.refresh();
+    }
+    _field(key, fallback) {
+        const value = this._data[key];
+        return value === undefined || value === null ? fallback : value;
     }
     isCourse() {
         return false;
@@ -21,13 +24,13 @@ class ClassEvent {
         return this._data;
     }
     name() {
-        return "";
+        return '';
     }
     type() {
-        return "";
+        return '';
     }
     teacher() {
-        return "";
+        return '';
     }
     startWeek() {
         return 0;
@@ -59,6 +62,26 @@ class ClassEvent {
     isNext() {
         return this._isNext;
     }
+    isFromSettings() {
+        return false;
+    }
+    /** 是否为 settings.json 中调休/调课安排产生的事件 */
+    isAdjusted() {
+        return this.isFromSettings() || this.isTemp();
+    }
+    /** 调整类别：day = 调休（借另一天的课），time = 调课（按次增删替换），空 = 常规事件 */
+    adjustmentKind() {
+        if (this.isTemp()) return 'day';
+        if (this.isFromSettings()) return 'time';
+        return '';
+    }
+    /** settings.json 对应条目的备注，用于标记悬浮提示 */
+    adjustmentNote() {
+        return this._adjustmentNote || '';
+    }
+    setAdjustmentNote(note) {
+        this._adjustmentNote = note || '';
+    }
     isSpecial() {
         return false;
     }
@@ -85,7 +108,7 @@ class ClassEvent {
 export class Course extends ClassEvent {
     constructor(object, day, time, classroom, takingType) {
         super(object, day, time, classroom);
-        this._takingType = takingType;
+        this._takingType = takingType === undefined ? 0 : takingType;
         this._isFromSettings = false;
     }
     isCourse() {
@@ -97,26 +120,23 @@ export class Course extends ClassEvent {
     isFromSettings() {
         return this._isFromSettings;
     }
-    object() {
-        return this._data;
-    }
     name() {
-        return this.object().name;
+        return this._field('name', '');
     }
     type() {
-        return this.object().type;
+        return this._field('type', '');
     }
     teacher() {
-        return this.object().teacher;
+        return this._field('teacher', '');
     }
     startWeek() {
-        return this.object().startWeek;
+        return Number(this._field('startWeek', 0)) || 0;
     }
     endWeek() {
-        return this.object().endWeek;
+        return Number(this._field('endWeek', 0)) || 0;
     }
     timetable() {
-        return this.object().timetable;
+        return this._field('timetable', []);
     }
     takingType() {
         return this._takingType;
@@ -136,8 +156,9 @@ export class Course extends ClassEvent {
     isSpecial() {
         return this.isOnSingleWeek();
     }
-    setAsFromSettings() {
+    setAsFromSettings(note) {
         this._isFromSettings = true;
+        this.setAdjustmentNote(note);
     }
 };
 
@@ -153,31 +174,30 @@ export class Exam extends ClassEvent {
     isExam() {
         return true;
     }
-    object() {
-        return this._data;
-    }
     setCourse(course) {
-        this._course = course;
+        this._course = course || null;
+    }
+    course() {
+        return this._course;
     }
     name() {
-        const object = this._course ? this._course.object() : this.object();
-        return this.object().name || object.name;
+        return this._field('name', '') || (this._course ? this._course.name() : '');
     }
     type() {
-        const object = this._course ? this._course.object() : this.object();
-        return object.type;
+        const source = this._course ? this._course.object() : this._data;
+        return source.type || '';
     }
     teacher() {
-        const object = this._course ? this._course.object() : this.object();
-        return object.teacher;
+        const source = this._course ? this._course.object() : this._data;
+        return source.teacher || '';
     }
     startWeek() {
-        return this.object().week;
+        return Number(this._field('week', 0)) || 0;
     }
     endWeek() {
         return this.startWeek();
     }
     timetable() {
-        return [this.object().timetable];
+        return [this._field('timetable', {})];
     }
 };

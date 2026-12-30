@@ -15,6 +15,8 @@
         "class_quantifier_text": "${classnumber} 节",
         "weeknumber_customization_text": "自定义周数",
         "special_class_days_suffix_text": "（调休）",
+        "adjusted_class_day_mark_text": "调休",
+        "adjusted_class_mark_text": "调课",
         "holidays_suffix_text": "（放假）",
         "no_class_left_suffix_text": "（本周课结）",
         "current_week_schedule_suffix": "（本周课表）",
@@ -43,6 +45,7 @@
             "mark_color_note": "可以是Bootstrap颜色名、十六进制颜色、RGB颜色、RGBA颜色。若为RGBA颜色, 则忽略以下设置的边框和背景不透明度。",
             "current_class_color": "rgb(123, 191, 251)",
             "next_class_color": "rgb(130, 246, 207)",
+            "adjusted_class_color": "rgb(255, 140, 0)",
             "special_class_border_opacity_100": "50",
             "special_class_background_opacity_100": "20"
         }

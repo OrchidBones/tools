@@ -1,4 +1,6 @@
 import { Course, Exam } from "./ClassEvent.js";
+import { clone, isBetween, simpleFormat } from "./FormatManager.js";
+import { parseLocalDate, isValidDate } from "./DateManager.js";
 
 /**
  * ClassSchedule
@@ -15,13 +17,14 @@ export default class ClassSchedule {
         return this._weekNumber;
     }
     maxWeekNumber() {
-        return this.settings().max_week_number;
+        return Number(this.settings().max_week_number) || 0;
     }
     settings() {
         return this._universalSettings;
     }
     setWeekNumber(wn) {
-        this._weekNumber = wn;
+        const week = Number(wn);
+        this._weekNumber = Number.isFinite(week) ? week : 0;
     }
     initWeekNumber() {
         this.setWeekNumber($DateManager.getCurrentWeekNumber());
@@ -43,7 +46,7 @@ export default class ClassSchedule {
         this._leftClassEventList = [];
     }
     isWeekNumberValid(wn) {
-        return wn.isBetween(1, this.maxWeekNumber());
+        return isBetween(Number(wn), 1, this.maxWeekNumber());
     }
     isScheduleOnCurrentWeek() {
         return this.weekNumber() === $DateManager.getCurrentWeekNumber();
@@ -58,10 +61,10 @@ export default class ClassSchedule {
         return !this._nextClass && !this._currentClass;
     }
     isTodayOffClass() {
-        return !this._nextClass || this._nextClass && this._nextClass.day() > $DateManager.getCurrentWeekDay();
+        return !this._nextClass || this._nextClass.day() > $DateManager.getCurrentWeekDay();
     }
     needsExamReminderTip() {
-        return $ExamManager.allEvents().length;
+        return $ExamManager.allEvents().length > 0;
     }
     needsNextClassroomTooltip() {
         return !this.isTodayOffClass();
@@ -74,14 +77,24 @@ export default class ClassSchedule {
         this._schedule = this.assignSchedule(this.weekNumber());
         this.applySpecialClassEvents();
     }
+    _isValidSlot(day, time) {
+        return Number.isInteger(day) && day >= 1 && day <= 7
+            && Number.isInteger(time) && time >= 1 && time <= this.settings().timetable.length;
+    }
     assignSchedule(wn) {
         const schedule = this.getEmptySchedule();
         const courses = $CourseManager.filterActiveAtWeek(wn);
         const exams = $ExamManager.filterByWeekNum(wn);
-        const list = courses.concat(exams);
-        list.forEach(ce => {
+        courses.concat(exams).forEach(ce => {
             const day = ce.day();
             const time = ce.time();
+            if(!this._isValidSlot(day, time)) {
+                console.warn('[ClassSchedule] 忽略超出课表范围的事件', ce.name(), day, time);
+                return;
+            }
+            if(schedule[day][time]) {
+                console.warn('[ClassSchedule] 同一时段存在多个事件，后者覆盖前者', day, time, ce.name());
+            }
             schedule[day][time] = ce;
         });
         return schedule;
@@ -102,86 +115,97 @@ export default class ClassSchedule {
         this.performSpecialClassTimeSetting();
         this.performHolidaySetting();
     }
+    /** 解析 ori_date / ori_week&ori_day（或 tar_*）形式的日期设置 */
+    _resolveWeekDayFromPlan(plan, prefix) {
+        const dateText = plan[prefix + '_date'];
+        if(dateText) {
+            const date = parseLocalDate(dateText);
+            if(!isValidDate(date)) {
+                console.warn('[ClassSchedule] 无效的设置日期', dateText);
+                return null;
+            }
+            return {
+                week: $DateManager.getWeekNumberByDate(date),
+                day: $DateManager.getCertainDay(date)
+            };
+        }
+        const week = Number(plan[prefix + '_week']);
+        const day = Number(plan[prefix + '_day']);
+        if(Number.isInteger(week) && Number.isInteger(day) && day >= 1 && day <= 7) {
+            return {week, day};
+        }
+        return null;
+    }
     performSpecialClassDaySetting() {
-        const list = this.settings().special_class_days;
+        const list = this.settings().special_class_days || [];
         const schedule = this._schedule;
         list.forEach(plan => {
-            let oriWeek, oriDay, tarWeek, tarDay;
-            if(plan.ori_date) {
-                const date = new Date(plan.ori_date+' 00:00:00');
-                oriWeek = $DateManager.getWeekNumberByDate(date);
-                oriDay = $DateManager.getCertainDay(date);
-            } else {
-                oriWeek = plan.ori_week;
-                oriDay = plan.ori_day;
-            }
-            if(plan.tar_date) {
-                const date = new Date(plan.tar_date+' 00:00:00');
-                tarWeek = $DateManager.getWeekNumberByDate(date);
-                tarDay = $DateManager.getCertainDay(date);
-            } else {
-                tarWeek = plan.tar_week;
-                tarDay = plan.tar_day;
-            }
-            if(oriWeek === this.weekNumber()) {
-                const daySchedule = schedule[oriDay];
-                const tempSche = this.assignSchedule(tarWeek);
-                const tempDaySchedule = tempSche[tarDay];
+            const ori = this._resolveWeekDayFromPlan(plan, 'ori');
+            const tar = this._resolveWeekDayFromPlan(plan, 'tar');
+            if(!ori || !tar || !schedule[ori.day]) return;
+            if(ori.week === this.weekNumber()) {
+                const daySchedule = schedule[ori.day];
+                const tempSche = this.assignSchedule(tar.week);
+                const tempDaySchedule = tempSche[tar.day];
+                if(!tempDaySchedule) return;
                 for(let i = 1; i < daySchedule.length; i++) {
                     const obj = tempDaySchedule[i];
                     let ce = null;
                     if(obj) {
                         if(obj.isCourse()) {
-                            ce = new Course(obj.object(), oriDay, obj.time(), obj.classroom(), obj.takingType());
+                            ce = new Course(obj.object(), ori.day, obj.time(), obj.classroom(), obj.takingType());
                             $CourseManager.register(ce);
                         } else if(obj.isExam()) {
-                            ce = new Exam(obj.object(), oriDay, obj.time(), obj.classroom());
+                            ce = new Exam(obj.object(), ori.day, obj.time(), obj.classroom());
                             $ExamManager.register(ce);
                         }
-                        ce.setAsTemp();
+                        if(ce) {
+                            ce.setAsTemp();
+                            ce.setAdjustmentNote(plan.note);
+                        }
                     }
                     daySchedule[i] = ce;
                 }
                 const specialClassDayList = this._specialClassDayList;
-                if(!specialClassDayList.includes(oriDay)) specialClassDayList.push(oriDay);
+                if(!specialClassDayList.includes(ori.day)) specialClassDayList.push(ori.day);
             }
         });
     }
     performHolidaySetting() {
-        const list = this.settings().holidays;
+        const list = this.settings().holidays || [];
         const integritedList = [];
         list.forEach(plan => {
-            let startDate, endDate;
-            if(plan.startDate) {
-                startDate = new Date(plan.startDate+' 00:00:00');
-            } else {
-                startDate = $DateManager.getWeekdayDateByWeekNumber(plan.startDay, plan.startWeek);
+            let startDate = plan.startDate ? parseLocalDate(plan.startDate) : $DateManager.getWeekdayDateByWeekNumber(plan.startDay, plan.startWeek);
+            let endDate = plan.endDate ? parseLocalDate(plan.endDate) : $DateManager.getWeekdayDateByWeekNumber(plan.endDay, plan.endWeek);
+            if(!isValidDate(startDate) || !isValidDate(endDate)) {
+                console.warn('[ClassSchedule] 忽略无效的放假设置', plan);
+                return;
             }
-            if(plan.endDate) {
-                endDate = new Date(plan.endDate+' 00:00:00');
-            } else {
-                endDate = $DateManager.getWeekdayDateByWeekNumber(plan.endDay, plan.endWeek);
-            }
-            integritedList.push({startDate: startDate, endDate: endDate});
+            startDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            endDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+            if(startDate.getTime() > endDate.getTime()) [startDate, endDate] = [endDate, startDate];
+            integritedList.push({startDate, endDate});
         });
         const schedule = this._schedule;
         for(let i = 1; i < schedule.length; i++) {
             const classList = schedule[i];
-            const date = $DateManager.getWeekdayDateByWeekNumber(i, this.weekNumber());
+            const rawDate = $DateManager.getWeekdayDateByWeekNumber(i, this.weekNumber());
+            const date = new Date(rawDate.getFullYear(), rawDate.getMonth(), rawDate.getDate());
             for(let j = 0; j < integritedList.length; j++) {
                 const d = integritedList[j];
-                if(date.getTime().isBetween(d.startDate.getTime(), d.endDate.getTime())) {
-                    schedule[i] = classList.map(c => null);
+                if(isBetween(date.getTime(), d.startDate.getTime(), d.endDate.getTime())) {
+                    schedule[i] = classList.map(() => null);
                     const holidayList = this._holidayList;
                     if(!holidayList.includes(i)) holidayList.push(i);
+                    break;
                 }
             }
         }
     }
     performSpecialClassTimeSetting() {
-        const list = this.settings().special_class_times;
+        const list = this.settings().special_class_times || [];
         list.forEach(plan => {
-            switch(plan.action.toUpperCase()) {
+            switch(typeof plan.action === 'string' ? plan.action.toUpperCase() : '') {
                 case "ADD":
                     this.performSpecialClassTime_ADD(plan);
                     break;
@@ -191,65 +215,59 @@ export default class ClassSchedule {
                 case "REMOVE":
                     this.performSpecialClassTime_REMOVE(plan);
                     break;
+                default:
+                    console.warn('[ClassSchedule] 忽略未知的特殊课操作', plan);
             }
-        })
+        });
+    }
+    /** 统一解析特殊课时间设置，兼容 date 与 week/day 两种形式 */
+    _resolveSpecialClassTimePlan(plan) {
+        if(!plan) return null;
+        let week, day;
+        if(plan.date) {
+            const date = parseLocalDate(plan.date);
+            if(!isValidDate(date)) {
+                console.warn('[ClassSchedule] 忽略无效的特殊课日期', plan.date);
+                return null;
+            }
+            week = $DateManager.getWeekNumberByDate(date);
+            day = $DateManager.getCertainDay(date);
+        } else if(plan.week !== undefined && plan.day !== undefined) {
+            week = Number(plan.week);
+            day = Number(plan.day);
+        } else {
+            console.warn('[ClassSchedule] 特殊课设置缺少日期或周/星期', plan);
+            return null;
+        }
+        if(!Number.isFinite(week) || week !== this.weekNumber()) return null;
+        const time = Number(plan.time);
+        if(!this._isValidSlot(day, time)) {
+            console.warn('[ClassSchedule] 忽略超出范围的特殊课设置', plan);
+            return null;
+        }
+        return {week, day, time};
     }
     performSpecialClassTime_ADD(plan) {
-        let week, day;
-        const temp_date = new Date(plan.date+' 00:00:00');
-        const time = plan.time;
-        const schedule = this._schedule;
-        if(plan.date && temp_date) {// date
-            week = $DateManager.getWeekNumberByDate(temp_date);
-            day = $DateManager.getCertainDay(temp_date);
-            if(week === this.weekNumber()) {
-                const courseInstance = $Global.registerCourseByDateFromSetting(plan);
-                schedule[day][time] = courseInstance;
-            }
-        } else {// week day
-            week = plan.week;
-            day = plan.day;
-            if(week === this.weekNumber()) {
-                const courseInstance = $Global.registerCourseByWeekDayFromSetting(plan);
-                if(courseInstance) schedule[day][time] = courseInstance;
-            }
-        }
+        const resolved = this._resolveSpecialClassTimePlan(plan);
+        if(!resolved || resolved.week !== this.weekNumber()) return;
+        const courseInstance = plan.date
+            ? $Global.registerCourseByDateFromSetting(plan)
+            : $Global.registerCourseByWeekDayFromSetting(plan);
+        if(courseInstance) this._schedule[resolved.day][resolved.time] = courseInstance;
     }
     performSpecialClassTime_TRY_ADD(plan) {
-        let week, day;
-        const temp_date = new Date(plan.date+' 00:00:00');
-        const time = plan.time;
-        const schedule = this._schedule;
-        if(plan.date && temp_date) {// date
-            week = $DateManager.getWeekNumberByDate(temp_date);
-            day = $DateManager.getCertainDay(temp_date);
-            if(!schedule[day][time] && week === this.weekNumber()) {
-                const courseInstance = $Global.registerCourseByDateFromSetting(plan);
-                schedule[day][time] = courseInstance;
-            }
-        } else {// week day
-            week = plan.week;
-            day = plan.day;
-            if(!schedule[day][time] && week === this.weekNumber()) {
-                const courseInstance = $Global.registerCourseByWeekDayFromSetting(plan);
-                if(courseInstance) schedule[day][time] = courseInstance;
-            }
-        }
+        const resolved = this._resolveSpecialClassTimePlan(plan);
+        if(!resolved || resolved.week !== this.weekNumber()) return;
+        if(this._schedule[resolved.day][resolved.time]) return;
+        const courseInstance = plan.date
+            ? $Global.registerCourseByDateFromSetting(plan)
+            : $Global.registerCourseByWeekDayFromSetting(plan);
+        if(courseInstance) this._schedule[resolved.day][resolved.time] = courseInstance;
     }
     performSpecialClassTime_REMOVE(plan) {
-        let week, day;
-        const temp_date = new Date(plan.date+' 00:00:00');
-        const time = plan.time;
-        const schedule = this._schedule;
-        if(temp_date) {// date
-            week = $DateManager.getWeekNumberByDate(temp_date);
-            day = $DateManager.getCertainDay(temp_date);
-        } else {// week day
-            week = plan.week;
-            day = plan.day;
-        }
-        if(week === this.weekNumber()) {
-            schedule[day][time] = null;
+        const resolved = this._resolveSpecialClassTimePlan(plan);
+        if(resolved && resolved.week === this.weekNumber()) {
+            this._schedule[resolved.day][resolved.time] = null;
         }
     }
     setCurrentClassEvent() {
@@ -259,7 +277,7 @@ export default class ClassSchedule {
         const schedule = this._schedule;
         const wd = $DateManager.getCurrentWeekDay();
         const wt = $DateManager.getClassTimeIndexByDate(currentDate);
-        const ce = schedule[wd][wt];
+        const ce = schedule[wd] ? schedule[wd][wt] : null;
         if(ce) {
             ce.setAsCurrent();
             this._currentClass = ce;
@@ -276,6 +294,7 @@ export default class ClassSchedule {
         const schedule = this._schedule;
         for(let i = day; i < schedule.length; i++) {
             const daySchedule = schedule[i];
+            if(!daySchedule) continue;
             for(let j = 1; j < daySchedule.length; j++) {
                 const ce = daySchedule[j];
                 if(ce && (i === day && j > time || i > day)) {
@@ -309,15 +328,14 @@ export default class ClassSchedule {
     renderExamReminderTip() {
         if(this.needsExamReminderTip()) {
             const date = $DateManager.currentDate();
-            const taken = $ExamManager.filterTakenAtDate(date, this.weekNumber());
+            const taken = $ExamManager.filterTakenAtDate(date);
+            const maxDaysBefore = Number(this.settings().exam_reminder_x_days_before);
             const exams = $ExamManager.allEvents().filter(e => {
                 if(taken.includes(e)) return false;
-                const d = $DateManager.getWeekdayDateByWeekNumber(e.day(), e.startWeek());
-                const dif = $DateManager.getDayDifferenceBetween(date, d);
-                if(dif >= 0 && dif <= this.settings().exam_reminder_x_days_before) {
-                    return true;
-                }
-                return false;
+                const d = $DateManager.getExamStartDate(e);
+                const {totalMinutes, day} = $DateManager.getCountdownParts(date, d);
+                // 仅提醒尚未开考、且开考倒计时不足 x 天的考试（0天~x-1天xx小时xx分钟）
+                return totalMinutes > 0 && day < maxDaysBefore;
             });
             $HtmlManager.renderExamReminderTip(exams);
         }
@@ -347,12 +365,12 @@ export default class ClassSchedule {
             timeTag = this.settings().terms.time_tag_today_text;
             weekDay = $StringConvertor.convertWeekDayChar(currentDay) + suffix;
         } else if(nextClassDay - currentDay === 1) {//tomorrow
-            const suffix = this.getSuffexForHolidays(currentDay) || this.getSuffexForSpecialClassDays(nextClassDay);
+            const suffix = this.getSuffexForHolidays(nextClassDay) || this.getSuffexForSpecialClassDays(nextClassDay);
             timeTag = this.settings().terms.time_tag_tommorrow_text;
             weekDay = $StringConvertor.convertWeekDayChar(nextClassDay) + suffix;
         } else if(nextClassDay - currentDay > 1) {
             const text = this.settings().terms.time_tag_x_days_later_text;
-            timeTag = text.simpleFormat('day', nextClassDay - currentDay);
+            timeTag = simpleFormat(text, 'day', nextClassDay - currentDay);
             weekDay = $StringConvertor.convertWeekDayChar(nextClassDay);
         }
         if(this.hasNoClassEventLeftThisWeek()) {
@@ -375,12 +393,12 @@ export default class ClassSchedule {
         $HtmlManager.applyCssStylesAfterwards();
     }
     getSuffexForSpecialClassDays(wd) {
-        const specialClassDayList = this._specialClassDayList;
-        return specialClassDayList.includes(wd) ? this.settings().terms.special_class_days_suffix_text : "";
+        return (this._specialClassDayList || []).includes(wd)
+            ? this.settings().terms.special_class_days_suffix_text : "";
     }
     getSuffexForHolidays(wd) {
-        const holidayList = this._holidayList;
-        return holidayList.includes(wd) ? this.settings().terms.holidays_suffix_text : "";
+        return (this._holidayList || []).includes(wd)
+            ? this.settings().terms.holidays_suffix_text : "";
     }
     refresh() {
         this.initMembers();
@@ -391,6 +409,8 @@ export default class ClassSchedule {
         this.render();
     }
     initMembers() {
+        this._currentClass = null;
+        this._nextClass = null;
         this.initNextClassWeekDay();
         this.initLeftClassEventList();
         this.initSpecialClassDayList();

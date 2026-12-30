@@ -15,6 +15,8 @@
         "class_quantifier_text": "Class ${classnumber}",
         "weeknumber_customization_text": "Week Number",
         "special_class_days_suffix_text": " (Extra course)",
+        "adjusted_class_day_mark_text": "Day Swap",
+        "adjusted_class_mark_text": "Rescheduled",
         "holidays_suffix_text": " (Rest)",
         "no_class_left_suffix_text": " (No course left)",
         "current_week_schedule_suffix": " (Current)",
@@ -43,6 +45,7 @@
             "mark_color_note": "The two parameters below can be bootstrap theme color (like the above), hex color, rgb color or rgba color. If rgba color is used, the settings on opacity will be ignored.",
             "current_class_color": "rgb(123, 191, 251)",
             "next_class_color": "rgb(130, 246, 207)",
+            "adjusted_class_color": "rgb(255, 140, 0)",
             "special_class_border_opacity_100": "50",
             "special_class_background_opacity_100": "20"
         }

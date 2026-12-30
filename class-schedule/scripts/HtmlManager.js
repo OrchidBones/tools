@@ -2,6 +2,8 @@
  * HtmlManager
  */
 
+import { isBetween, simpleFormat, escapeHtml } from "./FormatManager.js";
+
 export default class HtmlManager {
     constructor(settings) {
         this._universalSettings = settings;
@@ -10,7 +12,7 @@ export default class HtmlManager {
         return this._universalSettings;
     }
     maxWeekNumber() {
-        return this.settings().max_week_number;
+        return Number(this.settings().max_week_number) || 0;
     }
     applyLayoutSettings() {
         this.applySettingsForTitle();
@@ -21,180 +23,184 @@ export default class HtmlManager {
         this.applySettingsForTable();
     }
     applySettingsForTitle() {
-        $('h1 strong').html(this.settings().terms.class_schedule_title_text);
+        $('h1 strong').html(escapeHtml(this.settings().terms.class_schedule_title_text));
     }
     applySettingsForInput() {
-        $('form span.input-group-text').html(this.settings().terms.weeknumber_customization_text);
+        $('form span.input-group-text').html(escapeHtml(this.settings().terms.weeknumber_customization_text));
     }
     applySettingsForPrevNextWeek() {
-        $('.btn-nav-prev span').html(this.settings().terms.prev_week_text);
-        $('.btn-nav-next span').html(this.settings().terms.next_week_text);
+        $('.btn-nav-prev span').html(escapeHtml(this.settings().terms.prev_week_text));
+        $('.btn-nav-next span').html(escapeHtml(this.settings().terms.next_week_text));
     }
     applySettingsForTips() {
-        $('.next-tip .next-text').html(this.settings().terms.next_class_text);
-        $('.current-tip .current-text').html(this.settings().terms.current_class_text);
+        $('.next-tip .next-text').html(escapeHtml(this.settings().terms.next_class_text));
+        $('.current-tip .current-text').html(escapeHtml(this.settings().terms.current_class_text));
     }
     applySettingsForOutputAreaTitle() {
-        $('.output-area .class-schedule-general-text').html(this.settings().terms.class_schedule_output_area_title_text);
-        $('.whole-schedule h5 .weeknumber-ordinal-numeral-text').html(this.settings().terms.weekday_ordinal_numeral_text.replace('${weeknumber}', '<span class="week-number"></span>'));
+        const terms = this.settings().terms;
+        $('.output-area .class-schedule-general-text').html(escapeHtml(terms.class_schedule_output_area_title_text));
+        $('.whole-schedule h5 .weeknumber-ordinal-numeral-text').html(
+            simpleFormat(terms.weekday_ordinal_numeral_text, 'weeknumber', '<span class="week-number"></span>')
+        );
     }
     applySettingsForTable() {
-        const currentColor = this.settings().layout.tableitem_mark.current_class_color;
-        const nextColor = this.settings().layout.tableitem_mark.next_class_color;
-        const borderOpacity = this.settings().layout.tableitem_mark.special_class_border_opacity_100;
-        const backgroundOpacity = this.settings().layout.tableitem_mark.special_class_background_opacity_100;
+        this.applyTableItemMarkStyles('.next-block', 'next_class_color');
+        this.applyTableItemMarkStyles('.current-block', 'current_class_color');
+    }
+    applyTableItemMarkStyles(selector, colorKey) {
+        const mark = this.settings().layout.tableitem_mark;
+        const color = mark[colorKey];
+        const borderOpacity = Number(mark.special_class_border_opacity_100);
+        const backgroundOpacity = Number(mark.special_class_background_opacity_100);
         const diff = borderOpacity - backgroundOpacity;
-        $('.next-block').css({
-            "background-color": $StringConvertor.convertCssColorText(nextColor, borderOpacity),
-            "border-color": $StringConvertor.convertCssColorText(nextColor, Math.min(borderOpacity+diff, 100))
-        });
-        $('.current-block').css({
-            "background-color": $StringConvertor.convertCssColorText(currentColor, borderOpacity),
-            "border-color": $StringConvertor.convertCssColorText(currentColor, Math.min(borderOpacity+diff, 100))
+        $(selector).css({
+            "background-color": $StringConvertor.convertCssColorText(color, borderOpacity),
+            "border-color": $StringConvertor.convertCssColorText(color, Math.min(borderOpacity + diff, 100))
         });
     }
     renderSemesterStartTip() {
-        const style = this.settings().layout.alert.semester_start_bootstrap_theme;
+        const style = escapeHtml(this.settings().layout.alert.semester_start_bootstrap_theme);
         const curDate = $DateManager.currentDate();
         const startDate = $DateManager.startDate();
         const dayDif = $DateManager.getDayDifferenceBetween(curDate, startDate) + 1;
         const hourDif = $DateManager.getHourDifferenceBetween(curDate, startDate, true);
         const minDif = $DateManager.getMinuteDifferenceBetween(curDate, startDate, true);
+        const intro = simpleFormat(
+            simpleFormat(
+                simpleFormat(' ' + this.settings().terms.alert_semester_start_text, 'dayDiff', dayDif),
+                'hourDiff', hourDif
+            ),
+            'minDiff', minDif
+        );
         $('.sem-start-area').empty();
         if(dayDif > 0) {
-            let html = `<div class="sem-start-detection alert alert-${style}">`;
-            html += `<i class="fa fa-info-circle"></i><span class="sem-start-intro-text">${' '+this.settings().terms.alert_semester_start_text.simpleFormat('dayDiff', dayDif).simpleFormat('hourDiff', hourDif).simpleFormat('minDiff', minDif)}</span>`;
-            html += '</div>';
-            $('.sem-end-area').html(html);
+            $('.sem-start-area').html(
+                `<div class="sem-start-detection alert alert-${style}">` +
+                `<i class="fa fa-info-circle"></i><span class="sem-start-intro-text">${intro}</span></div>`
+            );
         }
     }
     renderSemesterEndTip() {
-        const style = this.settings().layout.alert.semester_end_bootstrap_theme;
-        $('.sem-end-area').empty();
-        let html = `<div class="sem-end-detection alert alert-${style}">`;
-        html += `<i class="fa fa-info-circle"></i><span class="sem-end-intro-text">${' '+this.settings().terms.alert_semester_end_text}</span>`;
-        html += '</div>';
-        $('.sem-end-area').html(html);
+        const style = escapeHtml(this.settings().layout.alert.semester_end_bootstrap_theme);
+        const intro = escapeHtml(' ' + this.settings().terms.alert_semester_end_text);
+        $('.sem-end-area').html(
+            `<div class="sem-end-detection alert alert-${style}">` +
+            `<i class="fa fa-info-circle"></i><span class="sem-end-intro-text">${intro}</span></div>`
+        );
     }
     renderExamReminderTip(exams) {
-        if(exams.length === 0) return;
+        if(!exams || exams.length === 0) return;
         const date = $DateManager.currentDate();
-        const style = this.settings().layout.alert.exam_reminder_bootstrap_theme;
-        $('.next-exam-area').empty();
+        const terms = this.settings().terms;
+        const style = escapeHtml(this.settings().layout.alert.exam_reminder_bootstrap_theme);
         let html = `<div class="next-classroom-detection alert alert-${style}">`;
-        html += `<i class="fa fa-exclamation-circle"></i><span class="next-exam-intro-text">${this.settings().terms.alert_exam_reminder_intro_text.simpleFormat('dayDiff', this.settings().exam_reminder_x_days_before)}</span>`;
-        exams.forEach(e => {
-            const d = $DateManager.getWeekdayDateByWeekNumber(e.day(), e.startWeek());
-            const timetable = $DateManager.timetable()[e.time()];
-            d.setTime(d.getTime()+1000*60*60*timetable.start.h+1000*60*timetable.start.m);
-            const dayDif = $DateManager.getDayDifferenceBetween(date, d);
-            const hourDif = $DateManager.getHourDifferenceBetween(date, d, true);
-            const minuteDif = $DateManager.getMinuteDifferenceBetween(date, d, true);
-            const countdown = this.settings().terms.alert_exam_reminder_countdown_text.simpleFormat('day', dayDif).simpleFormat('hour', hourDif).simpleFormat('minute', minuteDif);
-            html += `<br><span class="next-exam-body-text">${this.settings().terms.alert_exam_reminder_body_entry_text.simpleFormat('countdown', '<span class="next-exam-countdown" id="next-exam-countdown-'+e.name()+'">'+countdown+'</span>').simpleFormat('name', e.name())}</span>`;
+        html += `<i class="fa fa-exclamation-circle"></i><span class="next-exam-intro-text">${simpleFormat(
+            escapeHtml(terms.alert_exam_reminder_intro_text),
+            'dayDiff', this.settings().exam_reminder_x_days_before
+        )}</span>`;
+        exams.forEach((e, index) => {
+            const d = $DateManager.getExamStartDate(e);
+            const {day, hour, minute} = $DateManager.getCountdownParts(date, d);
+            const countdown = simpleFormat(
+                simpleFormat(
+                    simpleFormat(escapeHtml(terms.alert_exam_reminder_countdown_text), 'day', day),
+                    'hour', hour
+                ),
+                'minute', minute
+            );
+            const countdownHtml = `<span class="next-exam-countdown" id="next-exam-countdown-${index}">${countdown}</span>`;
+            const entry = simpleFormat(
+                simpleFormat(terms.alert_exam_reminder_body_entry_text, 'countdown', countdownHtml),
+                'name', escapeHtml(e.name())
+            );
+            html += `<br><span class="next-exam-body-text">${entry}</span>`;
         });
-        html += `<br><span class="next-exam-suffix-text">${this.settings().terms.alert_exam_reminder_suffix_text}</span>`;
+        html += `<br><span class="next-exam-suffix-text">${escapeHtml(terms.alert_exam_reminder_suffix_text)}</span>`;
         html += '</div>';
-        $('.next-exam-area').html(html);
+        $('.next-exam-area').empty().html(html);
     }
     renderNextClassroomTooltip(nextClass, timeStr) {
-        const classroom = nextClass.classroom();
         const terms = this.getNextClassroomTerm(nextClass);
-        const style = this.getNextClassroomBootstrapTheme(nextClass);
-        $('.next-classroom-area').empty();
-        $('.next-classroom-area').append(`
-            <div class="next-classroom-detection alert alert-${style}">
-                <i class="fa fa-arrow-right"></i>
-                ${terms
-                    .simpleFormat('classroom', '<span class="next-classroom-text"><strong>'+classroom+'</strong></span>')
-                    .simpleFormat('time', '<span class="next-classroom-time-text">'+timeStr+'</span>')
-                    .simpleFormat('name', '<span class="next-class-name-text">'+nextClass.name()+'</span>')}
-            </div>`);
+        const style = escapeHtml(this.getNextClassroomBootstrapTheme(nextClass));
+        const content = simpleFormat(
+            simpleFormat(
+                simpleFormat(terms, 'classroom', `<span class="next-classroom-text"><strong>${escapeHtml(nextClass.classroom())}</strong></span>`),
+                'time', `<span class="next-classroom-time-text">${escapeHtml(timeStr)}</span>`
+            ),
+            'name', `<span class="next-class-name-text">${escapeHtml(nextClass.name())}</span>`
+        );
+        $('.next-classroom-area').empty().append(
+            `<div class="next-classroom-detection alert alert-${style}">` +
+            `<i class="fa fa-arrow-right"></i>${content}</div>`
+        );
     }
     getNextClassroomTerm(nextClass) {
-        if(nextClass.isCourse()) {
-            return this.settings().terms.alert_next_classroom_detection_text;
-        }
         if(nextClass.isExam()) {
             return this.settings().terms.alert_next_classroom_exam_detection_text;
         }
         return this.settings().terms.alert_next_classroom_detection_text;
     }
     getNextClassroomBootstrapTheme(nextClass) {
-        if(nextClass.isCourse()) {
-            return this.settings().layout.alert.next_classroom_bootstrap_theme;
-        }
         if(nextClass.isExam()) {
             return this.settings().layout.alert.next_classroom_exam_bootstrap_theme;
         }
         return this.settings().layout.alert.next_classroom_bootstrap_theme;
     }
     updateWeekNaviState(wn) {
-        $('#weekSwitcher .week-display').html(this.settings().terms.weekday_ordinal_numeral_text.simpleFormat('weeknumber', wn));
+        $('#weekSwitcher .week-display').html(simpleFormat(
+            escapeHtml(this.settings().terms.weekday_ordinal_numeral_text), 'weeknumber', wn
+        ));
     }
     updateWeekNumberInputValue(wn) {
-        if(wn.isBetween(1, this.maxWeekNumber())) {
+        if(isBetween(wn, 1, this.maxWeekNumber())) {
             $('#weeknumber').val(wn);
         } else {
-            $('#weeknumber').empty()
+            $('#weeknumber').val('');
         }
     }
     updateWeekNumberSwitcherState(wn) {
-        const mwn = this.maxWeekNumber();
         const prev = $('.btn-nav-prev'), next = $('.btn-nav-next');
-        prev.attr('disabled', false);
-        next.attr('disabled', false);
-        if(wn === 1) {
-            prev.attr('disabled', true);
-        }
-        if(wn >= mwn) {
-            next.attr('disabled', true);
-        }
+        prev.prop('disabled', wn === 1);
+        next.prop('disabled', wn >= this.maxWeekNumber());
     }
     applyCssStylesAfterwards() {
-        const currentColor = this.settings().layout.tableitem_mark.current_class_color;
-        const nextColor = this.settings().layout.tableitem_mark.next_class_color;
-        const borderOpacity = this.settings().layout.tableitem_mark.special_class_border_opacity_100;
-        const backgroundOpacity = this.settings().layout.tableitem_mark.special_class_background_opacity_100;
-        $('td.curClass').css({
-            "border-color": $StringConvertor.convertCssColorText(currentColor, borderOpacity),
-            "background-color": $StringConvertor.convertCssColorText(currentColor, backgroundOpacity)
-        });
-        $('td.nextClass').css({
-            "border-color": $StringConvertor.convertCssColorText(nextColor, borderOpacity),
-            "background-color": $StringConvertor.convertCssColorText(nextColor, backgroundOpacity)
+        const mark = this.settings().layout.tableitem_mark;
+        const borderOpacity = mark.special_class_border_opacity_100;
+        const backgroundOpacity = mark.special_class_background_opacity_100;
+        this.applyTableCellMarkStyles('td.curClass', mark.current_class_color, borderOpacity, backgroundOpacity);
+        this.applyTableCellMarkStyles('td.nextClass', mark.next_class_color, borderOpacity, backgroundOpacity);
+    }
+    applyTableCellMarkStyles(selector, color, borderOpacity, backgroundOpacity) {
+        $(selector).css({
+            "border-color": $StringConvertor.convertCssColorText(color, borderOpacity),
+            "background-color": $StringConvertor.convertCssColorText(color, backgroundOpacity)
         });
     }
     renderDailyTableHeader(timeTag, weekDay, wn) {
         if(!$('.today-schedule .time-tag').html() && !$('.today-schedule .week-day').html()) {
-            $('.today-schedule .time-tag').html(timeTag);
-            $('.today-schedule .week-day').html(weekDay);
-            if(!wn.isBetween(1, this.maxWeekNumber())) {
-                $('.today-schedule .week-day').html(this.settings().terms.placeholder_data_text);
-            }
+            $('.today-schedule .time-tag').html(escapeHtml(timeTag));
+            $('.today-schedule .week-day').html(isBetween(wn, 1, this.maxWeekNumber())
+                ? escapeHtml(weekDay)
+                : escapeHtml(this.settings().terms.placeholder_data_text));
         }
     }
     renderWeeklyScheduleTable(schedule, wn, spl, hl) {
         const html = this.generateWeeklyTableHTML(schedule, wn, spl, hl);
-        if(wn.isBetween(1, this.maxWeekNumber())) {
-            $('.whole-schedule span.week-number').html('<strong>'+wn+'</strong>');
-            $('.current-week-tag').empty();
-            if(wn === $DateManager.getCurrentWeekNumber()) {
-                $('.current-week-tag').html(this.settings().terms.current_week_schedule_suffix);
-            }
+        if(isBetween(wn, 1, this.maxWeekNumber())) {
+            $('.whole-schedule span.week-number').html('<strong>' + escapeHtml(wn) + '</strong>');
+            $('.current-week-tag').html(wn === $DateManager.getCurrentWeekNumber()
+                ? escapeHtml(this.settings().terms.current_week_schedule_suffix) : '');
         } else {
-            $('.whole-schedule span.week-number').html(this.settings().terms.placeholder_data_text);
+            $('.whole-schedule span.week-number').html(escapeHtml(this.settings().terms.placeholder_data_text));
             $('.current-week-tag').empty();
         }
-        $('.whole-schedule div.table-area').empty();
-        $('.whole-schedule div.table-area').append(html);
+        $('.whole-schedule div.table-area').empty().append(html);
     }
     renderWeeklyScheduleTable_Integrated(schedule) {
         const html = this.generateWeeklyTableHTML_Integrated(schedule);
-        $('.whole-schedule span.week-number').html(this.settings().terms.placeholder_data_text);
+        $('.whole-schedule span.week-number').html(escapeHtml(this.settings().terms.placeholder_data_text));
         $('.current-week-tag').empty();
-        $('.whole-schedule div.table-area').empty();
-        $('.whole-schedule div.table-area').append(html);
+        $('.whole-schedule div.table-area').empty().append(html);
     }
     renderDailyScheduleTable_Empty() {
         const daySche = [null];
@@ -213,200 +219,135 @@ export default class HtmlManager {
         }
     }
     generateDailyTableHTML_Empty(daySche) {
-        let html = '';
-        const prefix = '<table class="table table-bordered table-responsive">';
-        const suffix = '</table>';
-        html += prefix;
-        html += this.makeDailyTableHTML_Empty(daySche);
-        html += suffix;
-        return html;
+        return '<table class="table table-bordered table-responsive">' +
+            this.makeDailyTableHTML_Empty(daySche) + '</table>';
     }
     generateDailyTableHTML(nextClassWeekDay, schedule, wn) {
-        let html = '';
-        const prefix = '<table class="table table-bordered table-responsive">';
-        const suffix = '</table>';
-        html += prefix;
-        html += this.makeDailyTableHTML(nextClassWeekDay, schedule, wn);
-        html += suffix;
-        return html;
+        return '<table class="table table-bordered table-responsive">' +
+            this.makeDailyTableHTML(nextClassWeekDay, schedule, wn) + '</table>';
     }
     generateWeeklyTableHTML(schedule, wn, spl, hl) {
-        let html = '';
-        const prefix = '<table class="table table-bordered table-responsive main-schedule">';
-        const suffix = '</table>';
-        html += prefix;
-        html += this.makeWeeklyTableHeadHTML(wn, spl, hl);
-        html += this.makeWeeklyTableBodyHTML(schedule, wn);
-        html += suffix;
-        return html;
+        return '<table class="table table-bordered table-responsive main-schedule">' +
+            this.makeWeeklyTableHeadHTML(wn, spl, hl) +
+            this.makeWeeklyTableBodyHTML(schedule, wn) + '</table>';
     }
     generateWeeklyTableHTML_Integrated(schedule) {
-        let html = '';
-        const prefix = '<table class="table table-bordered table-responsive main-schedule">';
-        const suffix = '</table>';
-        html += prefix;
-        html += this.makeWeeklyTableHeadHTML_Integrated();
-        html += this.makeWeeklyTableBodyHTML_Integrated(schedule);
-        html += suffix;
-        return html;
+        return '<table class="table table-bordered table-responsive main-schedule">' +
+            this.makeWeeklyTableHeadHTML_Integrated() +
+            this.makeWeeklyTableBodyHTML_Integrated(schedule) + '</table>';
+    }
+    _makePeriodCell(periodIndex) {
+        const t = String(periodIndex * 2 - 1) + '-' + String(periodIndex * 2);
+        return '<td>' + simpleFormat(escapeHtml(this.settings().terms.class_quantifier_text), 'classnumber', t) + '</td>';
     }
     makeDailyTableHTML_Empty(daySche) {
         let html = '';
         for(let i = 1; i < daySche.length; i++) {
-            let text = '<tr>';
-            const t = String(i*2-1) + '-' + String(i*2);
-            const tt = this.settings().terms.class_quantifier_text;
-            text += '<td>'+tt.simpleFormat('classnumber', t)+'</td>';
-            text += '<td></td></tr>';
-            html += text;
+            html += '<tr>' + this._makePeriodCell(i) + '<td></td></tr>';
         }
         return html;
     }
     makeDailyTableHTML(nextClassWeekDay, schedule, wn) {
-        let html = '';
-        const nextClassDay = nextClassWeekDay;
-        const wd = !nextClassDay ? $DateManager.getCurrentWeekDay() : nextClassDay;
+        const wd = !nextClassWeekDay ? $DateManager.getCurrentWeekDay() : nextClassWeekDay;
         const daySche = schedule[wd];
-        const takenCourses = $CourseManager.filterTakenAtDate($DateManager.currentDate(), wn);
-        const takenExams = $ExamManager.filterTakenAtDate($DateManager.currentDate(), wn);
-        const takenEvents = takenCourses.concat(takenExams);
+        if(!daySche) return '';
+        const takenEvents = this._takenEvents(wn);
+        let html = '';
         for(let i = 1; i < daySche.length; i++) {
-            let text = '<tr>';
-            const t = String(i*2-1) + '-' + String(i*2);
-            const tt = this.settings().terms.class_quantifier_text;
-            text += '<td>'+tt.simpleFormat('classnumber', t)+'</td>';
-            let text2 = '';
-            const c = daySche[i];
-            const day = wd, time = i;
-            if(c && c.isCurrent()) {
-                text2 += '<td id="class-'+day+'-'+time+'" class="curClass';
-            } else if(c && c.isNext()) {
-                text2 += '<td id="class-'+day+'-'+time+'" class="nextClass';
-            } else {
-                text2 += '<td id="class-'+day+'-'+time+'" class="';
-            }
-            if(takenEvents.includes(c)) {
-                text2 += ' class-taken';
-            }
-            text2 += '">';
-            text += text2;
-            if(c) {
-                text += this.makeTableItemText(c, wn);
-            } else {
-                text += ' ';
-            }
-            text += '</td></tr>'
-            html += text;
+            html += '<tr>' + this._makePeriodCell(i) +
+                this.makeClassCellHtml(daySche[i], wd, i, takenEvents, wn) + '</tr>';
         }
         return html;
     }
     makeWeeklyTableHeadHTML(wn, spl, hl) {
         const format = this.settings().terms.table_head_date_format;
-        let html = `<thead><tr>
-            <th>${this.settings().terms.time_text}</th>
-            <th>${$StringConvertor.convertWeekDayChar(1)}${this.getSuffexForHolidays(1, hl) || this.getSuffexForSpecialClassDays(1, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(1, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(2)}${this.getSuffexForHolidays(2, hl) || this.getSuffexForSpecialClassDays(2, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(2, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(3)}${this.getSuffexForHolidays(3, hl) || this.getSuffexForSpecialClassDays(3, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(3, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(4)}${this.getSuffexForHolidays(4, hl) || this.getSuffexForSpecialClassDays(4, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(4, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(5)}${this.getSuffexForHolidays(5, hl) || this.getSuffexForSpecialClassDays(5, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(5, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(6)}${this.getSuffexForHolidays(6, hl) || this.getSuffexForSpecialClassDays(6, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(6, wn)).format(format)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(7)}${this.getSuffexForHolidays(7, hl) || this.getSuffexForSpecialClassDays(7, spl)}<br><span style="font-weight: normal;">${dayjs($DateManager.getWeekdayDateByWeekNumber(7, wn)).format(format)}</span></th>
-        </tr></thead>`;
-        return html;
+        let html = `<thead><tr><th>${escapeHtml(this.settings().terms.time_text)}</th>`;
+        for(let day = 1; day <= 7; day++) {
+            const suffix = this.getSuffexForHolidays(day, hl) || this.getSuffexForSpecialClassDays(day, spl);
+            const dateText = dayjs($DateManager.getWeekdayDateByWeekNumber(day, wn)).format(format);
+            html += `<th>${escapeHtml($StringConvertor.convertWeekDayChar(day))}${escapeHtml(suffix)}` +
+                `<br><span style="font-weight: normal;">${escapeHtml(dateText)}</span></th>`;
+        }
+        return html + '</tr></thead>';
     }
     makeWeeklyTableHeadHTML_Integrated() {
-        let html = `<thead><tr>
-            <th>${this.settings().terms.time_text}</th>
-            <th>${$StringConvertor.convertWeekDayChar(1)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(2)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(3)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(4)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(5)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(6)}</span></th>
-            <th>${$StringConvertor.convertWeekDayChar(7)}</span></th>
-        </tr></thead>`;
-        return html;
+        let html = `<thead><tr><th>${escapeHtml(this.settings().terms.time_text)}</th>`;
+        for(let day = 1; day <= 7; day++) {
+            html += `<th>${escapeHtml($StringConvertor.convertWeekDayChar(day))}</th>`;
+        }
+        return html + '</tr></thead>';
+    }
+    _takenEvents(wn) {
+        return $CourseManager.filterTakenAtDate($DateManager.currentDate(), wn)
+            .concat($ExamManager.filterTakenAtDate($DateManager.currentDate(), wn));
+    }
+    /** 生成周表/日表共用的课程单元格 HTML */
+    makeClassCellHtml(c, day, time, takenEvents, wn) {
+        let className = '';
+        if(c && c.isCurrent()) className = 'curClass';
+        else if(c && c.isNext()) className = 'nextClass';
+        if(c && takenEvents.includes(c)) className += (className ? ' ' : '') + 'class-taken';
+        if(c && typeof c.isAdjusted === 'function' && c.isAdjusted()) {
+            className += (className ? ' ' : '') + 'class-adjusted';
+        }
+        return `<td id="class-${day}-${time}" class="${className}">` +
+            (c ? this.makeTableItemText(c, wn) : ' ') + '</td>';
+    }
+    /** 生成 settings.json 调休/调课橙色标记，备注作为悬浮提示 */
+    makeAdjustmentMark(c) {
+        if(!c || typeof c.isAdjusted !== 'function' || !c.isAdjusted()) return '';
+        const terms = this.settings().terms || {};
+        const kind = typeof c.adjustmentKind === 'function' ? c.adjustmentKind() : '';
+        const text = kind === 'day'
+            ? (terms.adjusted_class_day_mark_text || '调休')
+            : (terms.adjusted_class_mark_text || '调课');
+        const note = typeof c.adjustmentNote === 'function' ? c.adjustmentNote() : '';
+        const title = note ? ` title="${escapeHtml(note)}"` : '';
+        const markSettings = (this.settings().layout || {}).tableitem_mark || {};
+        const color = markSettings.adjusted_class_color || 'rgb(255, 140, 0)';
+        const toCssColor = opacity => escapeHtml($StringConvertor.convertCssColorText(color, opacity));
+        const style = `border-color:${toCssColor(80)};background-color:${toCssColor(14)};`;
+        return `<span class="class-adjust-mark class-adjust-mark-${escapeHtml(kind || 'time')}"` +
+            `${title} style="${style}">${escapeHtml(text)}</span>`;
     }
     makeWeeklyTableBodyHTML(schedule, wn) {
+        const takenEvents = this._takenEvents(wn);
         let html = '<tbody>';
-        const suffix = '</tbody>';
-        const takenCourses = $CourseManager.filterTakenAtDate($DateManager.currentDate(), wn);
-        const takenExams = $ExamManager.filterTakenAtDate($DateManager.currentDate(), wn);
-        const takenEvents = takenCourses.concat(takenExams);
         for(let i = 1; i <= this.settings().timetable.length; i++) {
-            let text1 = '<tr>';
-            const t = String(i*2-1) + '-' + String(i*2);
-            const tt = this.settings().terms.class_quantifier_text;
-            text1 += '<td>'+tt.simpleFormat('classnumber', t)+'</td>';
-            for(let j = 1; j <= 7; j++) {
-                const day = j;
-                const time = i;
-                const c = schedule[day][time];
-                let text2 = '';
-                if(c && c.isCurrent()) {
-                    text2 += '<td id="class-'+day+'-'+time+'" class="curClass';
-                } else if(c && c.isNext()) {
-                    text2 += '<td id="class-'+day+'-'+time+'" class="nextClass';
-                } else {
-                    text2 += '<td id="class-'+day+'-'+time+'" class="';
-                }
-                if(takenEvents.includes(c)) {
-                    text2 += ' class-taken';
-                }
-                text2 += '">';
-                if(c) {
-                    text2 += this.makeTableItemText(c, wn);
-                } else {
-                    text2 += ' ';
-                }
-                text2 += '</td>';
-                text1 += text2;
+            html += '<tr>' + this._makePeriodCell(i);
+            for(let day = 1; day <= 7; day++) {
+                html += this.makeClassCellHtml(schedule[day] ? schedule[day][i] : null, day, i, takenEvents, wn);
             }
-            text1 += '</tr>';
-            html += text1;
+            html += '</tr>';
         }
-        html += suffix;
-        return html;
+        return html + '</tbody>';
     }
     makeWeeklyTableBodyHTML_Integrated(schedule) {
         let html = '<tbody>';
-        const suffix = '</tbody>';
         for(let i = 1; i <= this.settings().timetable.length; i++) {
-            let text1 = '<tr>';
-            const t = String(i*2-1) + '-' + String(i*2);
-            const tt = this.settings().terms.class_quantifier_text;
-            text1 += '<td>'+tt.simpleFormat('classnumber', t)+'</td>';
-            for(let j = 1; j <= 7; j++) {
-                const day = j;
-                const time = i;
-                const classList = schedule[day][time];
-                let text2 = '';
-                text2 += '<td id="class-'+day+'-'+time+'">';
-                classList.forEach((ce, i) => {
-                    if(i) text2 += '<br>';
-                    text2 += this.makeTableItemText_Integrated(ce);
+            html += '<tr>' + this._makePeriodCell(i);
+            for(let day = 1; day <= 7; day++) {
+                const classList = schedule[day] ? schedule[day][i] : [];
+                html += `<td id="class-${day}-${i}">`;
+                classList.forEach((ce, index) => {
+                    if(index) html += '<br>';
+                    html += this.makeTableItemText_Integrated(ce);
                 });
-                text2 += '</td>';
-                text1 += text2;
+                html += '</td>';
             }
-            text1 += '</tr>';
-            html += text1;
+            html += '</tr>';
         }
-        html += suffix;
-        return html;
+        return html + '</tbody>';
     }
     makeTableItemText(c, wn) {
-        let t = '';
-        this.settings().class_table_item_template.forEach((raw)=>{
-            const raw1 = $FormatManager.formatClassParamString(raw, c).simpleFormat('weeknumber', wn);
-            t += raw1 + '<br>';
-        });
-        return t;
+        const templates = this.settings().class_table_item_template || [];
+        return this.makeAdjustmentMark(c) + templates.map(raw =>
+            simpleFormat($FormatManager.formatClassParamString(raw, c), 'weeknumber', escapeHtml(wn)) + '<br>'
+        ).join('');
     }
     makeTableItemText_Integrated(c) {
         const template = this.settings().integrated_class_table_item_template;
-        const t = $FormatManager.formatClassParamString(template, c);
-        return t;
+        return $FormatManager.formatClassParamString(template, c);
     }
     showWeekNavigation() {
         $('.weeknumber-navigation-area').show();
@@ -429,9 +370,9 @@ export default class HtmlManager {
         $('.tip-bar-area').hide();
     }
     getSuffexForSpecialClassDays(wd, specialClassDayList) {
-        return specialClassDayList.includes(wd) ? this.settings().terms.special_class_days_suffix_text : "";
+        return (specialClassDayList || []).includes(wd) ? this.settings().terms.special_class_days_suffix_text : "";
     }
     getSuffexForHolidays(wd, holidayList) {
-        return holidayList.includes(wd) ? this.settings().terms.holidays_suffix_text : "";
+        return (holidayList || []).includes(wd) ? this.settings().terms.holidays_suffix_text : "";
     }
 }

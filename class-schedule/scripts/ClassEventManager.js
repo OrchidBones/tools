@@ -2,30 +2,39 @@
  * ClassEventManager
  */
 
+import { isValidDate } from "./DateManager.js";
+
 class ClassEventManager {
     constructor(settings) {
         this._data = [];
-        this._universalSettings = settings;
+        this._universalSettings = settings || {};
+    }
+    settings() {
+        return this._universalSettings;
     }
     allEvents() {
         return this._data;
     }
+    clear() {
+        this._data = [];
+    }
     integritedAll() {  // ClassEvent.object()
         const temp_arr = [];
-        const temp_arr_names = [];
-        for(let i = 0; i < this._data.length; i++) {
-            const elem = this._data[i];
-            if(!temp_arr_names.includes(elem.name())) {
-                temp_arr_names.push(elem.name());
+        const seen = new Set();
+        this._data.forEach(elem => {
+            const name = elem.name();
+            if(!seen.has(name)) {
+                seen.add(name);
                 temp_arr.push(elem.object());
             }
-        }
+        });
         return temp_arr;
     }
     register(classEvent) {
-        this._data.push(classEvent);
+        if(classEvent) this._data.push(classEvent);
     }
     filterBy(code, data) {
+        if(typeof code !== 'string') return [];
         switch(code.toUpperCase()) {
             case "WEEKNUMBER":
             case "WEEK":
@@ -39,7 +48,9 @@ class ClassEventManager {
         return [];
     }
     filterByWeekNum(wn) {
-        return this.allEvents().filter(c => (c.startWeek() <= wn && c.endWeek() >= wn));
+        const week = Number(wn);
+        if(!Number.isFinite(week)) return [];
+        return this.allEvents().filter(c => c.startWeek() <= week && c.endWeek() >= week);
     }
     filterByTeacher(teacher) {
         return this.allEvents().filter(c => c.teacher() === teacher); // Array
@@ -48,13 +59,14 @@ class ClassEventManager {
         return this.allEvents().filter(c => c.type() === type); // Array
     }
     findCurrent() {
-        return this.allEvents().find(c => c.isCurrent());
+        return this.allEvents().find(c => c.isCurrent()) || null;
     }
     findNext() {
-        return this.allEvents().find(c => c.isNext());
+        return this.allEvents().find(c => c.isNext()) || null;
     }
     refresh() {
-        this._data = this._data.filter(c => !c.isTemp());
+        // 清理调休生成的临时事件与 settings 中按次注册的特殊课，避免反复刷新时累积
+        this._data = this._data.filter(c => !c.isTemp() && !c.isFromSettings());
         this._data.forEach(e => {e.refresh()});
     }
 }
@@ -64,36 +76,47 @@ class ClassEventManager {
  */
 
 export class CourseManager extends ClassEventManager {
-    constructor() {
-        super();
+    constructor(settings) {
+        super(settings);
     }
     course(name) {
-        return this._data.find(c => (c.name() === name && !c.isSpecial() && !c.isTemp()));
+        return this._data.find(c => c.name() === name && !c.isSpecial() && !c.isTemp()) || null;
     }
     filterActiveAtWeek(wn) {
-        return this.filterByWeekNum(wn).filter(
-            c => (c.isOnEveryWeek() || (c.isOnSingleWeek() && c.startWeek() === wn) || wn%2===1&&c.isOnOddWeek() || wn%2===0&&c.isOnEvenWeek())
-        );
+        const week = Number(wn);
+        if(!Number.isFinite(week)) return [];
+        return this.filterByWeekNum(week).filter(c => (
+            c.isOnEveryWeek()
+            || (c.isOnSingleWeek() && c.startWeek() === week)
+            || (week % 2 === 1 && c.isOnOddWeek())
+            || (week % 2 === 0 && c.isOnEvenWeek())
+        ));
     }
     filterActiveWeeklyAtDate(date) {
+        if(!isValidDate(date)) return [];
         const wn = $DateManager.getWeekNumberByDate(date);
         return this.filterActiveAtWeek(wn);
     }
     filterActiveDailyAtDate(date) {
+        if(!isValidDate(date)) return [];
         const wn = $DateManager.getWeekNumberByDate(date);
         const day = $DateManager.getCertainDay(date);
         return this.filterActiveAtWeek(wn).filter(c => c.day() === day);
     }
     filterTakenAtDate(date, weeknumber) {
+        if(!isValidDate(date)) return [];
         const wn = $DateManager.getWeekNumberByDate(date);
         const wd = $DateManager.getCertainDay(date);
         const wtn = date.getHours()*60+date.getMinutes(); // timeNum (hours + minutes)
+        const week = Number(weeknumber);
+        if(!Number.isFinite(week)) return [];
         return this.allEvents().filter(c => {
             const day = c.day();
             const time = c.time();  // time === class time index
             const timetable = $DateManager.timetable()[time];
+            if(!timetable || !timetable.end) return false;
             const tn = timetable.end.h*60+timetable.end.m;
-            return weeknumber < wn || (weeknumber === wn && ((wd > day) || (wd === day && wtn > tn)));
+            return week < wn || (week === wn && (wd > day || (wd === day && wtn > tn)));
         });
     }
     filterFromData() {
@@ -106,16 +129,21 @@ export class CourseManager extends ClassEventManager {
  */
 
 export class ExamManager extends ClassEventManager {
-    constructor() {
-        super();
+    constructor(settings) {
+        super(settings);
     }
     exam(name) {
-        return this._data.find(e => ((e.name() === name || e.course().object().name === name)&&!e.isTemp()));
+        return this._data.find(e => (
+            !e.isTemp() && (e.name() === name || (e.course() && e.course().name() === name))
+        )) || null;
     }
     filterByWeekNum(wn) {
-        return this._data.filter(e => e.startWeek() === wn);
+        const week = Number(wn);
+        if(!Number.isFinite(week)) return [];
+        return this._data.filter(e => e.startWeek() === week);
     }
-    filterTakenAtDate(date/**, weeknumber(废弃) */) {
+    filterTakenAtDate(date/** , weeknumber(废弃) */) {
+        if(!isValidDate(date)) return [];
         const wn = $DateManager.getWeekNumberByDate(date);
         const wd = $DateManager.getCertainDay(date);
         const wtn = date.getHours()*60+date.getMinutes(); // timeNum (hours + minutes)
@@ -123,8 +151,9 @@ export class ExamManager extends ClassEventManager {
             const day = c.day();
             const time = c.time();  // time === class time index
             const timetable = $DateManager.timetable()[time];
+            if(!timetable || !timetable.end) return false;
             const tn = timetable.end.h*60+timetable.end.m;
-            return c.startWeek() < wn || (c.startWeek() === wn && ((wd > day) || (wd === day && wtn > tn)));
+            return c.startWeek() < wn || (c.startWeek() === wn && (wd > day || (wd === day && wtn > tn)));
         });
     }
 }

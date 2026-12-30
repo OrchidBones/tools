@@ -98,6 +98,26 @@ td.class-taken {
     color: rgb(196, 196, 196);
 }
 
+/* settings.json 调休/调课课程标记 */
+td.class-adjusted {
+    background-color: rgba(255, 140, 0, 0.06);
+}
+
+.class-adjust-mark {
+    display: inline-block;
+    padding: 0 5px;
+    margin-right: 4px;
+    border: 1px solid rgb(255, 140, 0);
+    border-radius: 3px;
+    background-color: rgba(255, 140, 0, 0.14);
+    color: rgb(196, 88, 0);
+    font-size: 0.75em;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: 1px;
+    white-space: nowrap;
+}
+
 @media screen and (max-width: 992px) {
     .input-area{
         width: 75%;

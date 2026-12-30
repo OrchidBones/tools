@@ -28,7 +28,7 @@ export default class ClassSchedule_Integrated {
     isForExams() {
         return this._mode === 'exam';
     }
-    // when current week number is smaller than 1, 
+    // when current week number is smaller than 1,
     // render class schedule on day 1 for the first week after the semester starts.
     needsSemesterStartControl() {
         return $DateManager.getCurrentWeekNumber() < 1;
@@ -55,6 +55,10 @@ export default class ClassSchedule_Integrated {
         }
         return schedule;
     }
+    _isValidSlot(day, time) {
+        return Number.isInteger(day) && day >= 1 && day <= 7
+            && Number.isInteger(time) && time >= 1 && time <= this.settings().timetable.length;
+    }
     getEmptySchedule() {
         const data = [null];
         for(let i = 0; i < 7; i++) {
@@ -71,7 +75,7 @@ export default class ClassSchedule_Integrated {
         courses.forEach(course => {
             const day = course.day();
             const time = course.time();
-            schedule[day][time].push(course);
+            if(this._isValidSlot(day, time)) schedule[day][time].push(course);
         });
     }
     assignScheduleForExams(schedule) {
@@ -79,7 +83,7 @@ export default class ClassSchedule_Integrated {
         exams.forEach(exam => {
             const day = exam.day();
             const time = exam.time();
-            schedule[day][time].push(exam);
+            if(this._isValidSlot(day, time)) schedule[day][time].push(exam);
         });
     }
     render() {
