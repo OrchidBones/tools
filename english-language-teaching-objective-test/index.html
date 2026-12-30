@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中学英语课程与教学论｜网页自测题库</title>
+<meta name="description" content="支持范围自选、题量灵活、随机打乱、即时判分、成绩报告与错题回顾的自测题库。">
+<style>:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#172033;--muted:#667085;--line:#e6eaf2;
+  --primary:#3157d5;--primary-dark:#2443ad;--primary-soft:#eef2ff;
+  --green:#12805c;--green-soft:#e8f7f1;--red:#c43d3d;--red-soft:#fff0f0;
+  --amber:#a15c07;--amber-soft:#fff7e8;--shadow:0 18px 50px rgba(28,43,80,.10);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{min-height:100vh;position:relative;overflow:hidden}
+.page::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+ radial-gradient(circle at 8% 5%,rgba(75,105,220,.16),transparent 30%),
+ radial-gradient(circle at 90% 8%,rgba(42,157,120,.13),transparent 28%),
+ radial-gradient(circle at 82% 88%,rgba(176,116,42,.10),transparent 25%)}
+.container{position:relative;z-index:1;width:min(1100px,calc(100% - 32px));margin:0 auto}
+.hero{padding:42px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);color:#38508f;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(31,51,106,.07)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#35a47c;box-shadow:0 0 0 5px rgba(53,164,124,.12)}
+h1{margin:12px 0 8px;font-size:clamp(28px,4.5vw,46px);letter-spacing:-.04em;line-height:1.14}
+.subtitle{margin:0;color:var(--muted);max-width:680px;font-size:16px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.stat-pill{min-width:96px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.92);box-shadow:0 10px 26px rgba(31,51,106,.08);text-align:center;backdrop-filter:blur(10px)}
+.stat-pill b{display:block;font-size:24px;line-height:1;color:#22376f}
+.stat-pill span{display:block;margin-top:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.view{display:none;padding-bottom:44px}
+.view.active{display:block;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.96);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.setup-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+.setup-main{padding:24px;display:flex;flex-direction:column;gap:22px}
+.setup-side{padding:24px;position:sticky;top:18px}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px}
+.section-title .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:13px;font-weight:800}
+.help{color:var(--muted);font-size:13px;margin:8px 0 0}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.segmented input{position:absolute;opacity:0;pointer-events:none}
+.segmented label{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:78px;padding:13px 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--muted);font-weight:700;transition:.18s;cursor:pointer;text-align:center}
+.segmented label b{color:var(--ink);font-size:15px}
+.segmented label span{font-size:12px;font-weight:600}
+.segmented input:checked+label{border-color:var(--primary);background:var(--primary-soft);color:#4058b8;box-shadow:0 8px 20px rgba(49,87,213,.11)}
+.segmented input:checked+label b{color:var(--primary)}
+.segmented input:focus-visible+label{outline:3px solid rgba(49,87,213,.22)}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.check-card{position:relative}
+.check-card input{position:absolute;opacity:0;pointer-events:none}
+.check-card label{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:15px;background:#fff;font-weight:700;cursor:pointer;transition:.18s}
+.check-card label::before{content:"";width:18px;height:18px;flex:0 0 18px;border:2px solid #cbd3e3;border-radius:6px;background:#fff;transition:.18s}
+.check-card input:checked+label{border-color:#2f8d6e;background:var(--green-soft);color:#176047}
+.check-card input:checked+label::before{border-color:#268064;background:#268064;box-shadow:inset 0 0 0 3px #fff}
+.check-card input:disabled+label{opacity:.42;cursor:not-allowed}
+.check-card input:focus-visible+label{outline:3px solid rgba(38,128,100,.20)}
+.check-card small{margin-left:auto;color:var(--muted);font-weight:600}
+.count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count-choice{position:relative}
+.count-choice input{position:absolute;opacity:0;pointer-events:none}
+.count-choice label{display:flex;justify-content:center;align-items:center;min-height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:800;color:var(--muted);cursor:pointer;transition:.18s}
+.count-choice input:checked+label{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.count-choice input:focus-visible+label{outline:3px solid rgba(49,87,213,.22)}
+.custom-wrap{display:none;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#f8f9fd;border:1px dashed #d7deed;color:var(--muted);font-size:14px}
+.custom-wrap.show{display:flex}
+.custom-wrap input{width:90px;padding:9px 10px;border:1px solid #cbd3e3;border-radius:10px;color:var(--ink);font-weight:800}
+.custom-wrap input:focus{outline:3px solid rgba(49,87,213,.18);border-color:var(--primary)}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.switch-row strong{display:block}
+.switch-row p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.switch{position:relative;display:inline-block;width:54px;height:30px;flex:0 0 54px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;border-radius:999px;background:#ccd4e3;transition:.2s;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.slider::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked+.slider{background:var(--primary)}
+.switch input:checked+.slider::before{transform:translateX(24px)}
+.pool-box{padding:18px;border-radius:18px;background:linear-gradient(135deg,#223c8f,#3157d5);color:#fff;margin-bottom:16px}
+.pool-box span{font-size:13px;opacity:.78}
+.pool-box b{display:block;margin-top:2px;font-size:38px;line-height:1.15}
+.pool-box p{margin:8px 0 0;font-size:13px;opacity:.82}
+.start-btn{width:100%;display:flex;justify-content:center;align-items:center;gap:9px;border:0;border-radius:17px;padding:16px 20px;background:var(--primary);color:#fff;font-size:17px;font-weight:900;box-shadow:0 12px 26px rgba(49,87,213,.25);transition:.18s}
+.start-btn:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.start-btn:active{transform:translateY(0)}
+.secondary-btn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:14px;padding:11px 15px;font-weight:800;transition:.18s}
+.secondary-btn:hover{border-color:#c7d0e3;background:#f8faff}
+.danger-link{border:0;background:transparent;color:var(--muted);font-weight:700;padding:10px}
+.danger-link:hover{color:var(--red)}
+.feature-list{display:flex;flex-direction:column;gap:11px;margin-top:18px}
+.feature{display:flex;gap:10px;align-items:flex-start;color:#48556a;font-size:14px}
+.feature svg{width:18px;height:18px;flex:0 0 18px;margin-top:3px;color:#2d8b6c}
+.quiz-shell{max-width:920px;margin:0 auto}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--muted);font-weight:700}
+.progress-track{height:9px;background:#e8ecf4;border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#3157d5,#2e9a74);border-radius:999px;transition:width .25s ease}
+.question-panel{padding:clamp(20px,4vw,34px);margin-bottom:16px}
+.question-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f1f4fa;color:#536179;font-size:12px;font-weight:800}
+.badge.type-judgment{background:#fff5e8;color:#995c0d}
+.badge.type-choice{background:#eef7ff;color:#22608d}
+.counter{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800;font-size:14px}
+.prompt{margin:0 0 24px;font-size:clamp(18px,2.5vw,23px);line-height:1.65;font-weight:750;letter-spacing:-.01em;overflow-wrap:anywhere}
+.options{display:grid;grid-template-columns:1fr;gap:10px}
+.option{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;color:var(--ink);transition:border-color .16s,background .16s,transform .16s}
+.option:not(:disabled):hover{border-color:#9aaee9;background:#fbfcff;transform:translateY(-1px)}
+.option:disabled{cursor:default}
+.option-key{display:inline-flex;justify-content:center;align-items:center;min-width:30px;height:30px;border-radius:10px;background:#eef1f7;color:#566179;font-weight:900}
+.option-text{flex:1;overflow-wrap:anywhere;line-height:1.55}
+.option-status{margin-left:auto;font-size:12px;font-weight:900;white-space:nowrap}
+.option.correct{border-color:#42a984;background:var(--green-soft)}
+.option.correct .option-key{background:#268064;color:#fff}
+.option.correct .option-status{color:var(--green)}
+.option.wrong{border-color:#d96b6b;background:var(--red-soft)}
+.option.wrong .option-key{background:#c94c4c;color:#fff}
+.option.wrong .option-status{color:var(--red)}
+.option.dim{opacity:.58}
+.feedback{display:none;margin-top:18px;padding:13px 15px;border-radius:14px;font-weight:750}
+.feedback.show{display:block;animation:rise .2s ease both}
+.feedback.good{background:var(--green-soft);color:var(--green);border:1px solid #bfe5d7}
+.feedback.bad{background:var(--red-soft);color:var(--red);border:1px solid #efcaca}
+.quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nav-group{display:flex;gap:10px;margin-left:auto}
+.primary-btn{border:0;border-radius:14px;padding:12px 18px;background:var(--primary);color:#fff;font-weight:900;transition:.18s}
+.primary-btn:hover:not(:disabled){background:var(--primary-dark)}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.kbd-hint{margin-top:12px;text-align:center;color:#98a2b3;font-size:12px}
+.result-shell{max-width:980px;margin:0 auto}
+.result-panel{padding:clamp(22px,4vw,36px);margin-bottom:18px}
+.result-grid{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.score-ring{--pct:0;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#3157d5 calc(var(--pct)*1%),#e9edf5 0);position:relative}
+.score-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.score-ring-inner{position:relative;text-align:center}
+.score-ring-inner b{display:block;font-size:34px;line-height:1;color:#22376f}
+.score-ring-inner span{font-size:12px;color:var(--muted);font-weight:800}
+.result-title{margin:0 0 6px;font-size:28px;letter-spacing:-.03em}
+.result-sub{margin:0;color:var(--muted)}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.mini-stat{padding:13px;border:1px solid var(--line);border-radius:15px;background:#fbfcff}
+.mini-stat b{display:block;font-size:22px}
+.mini-stat span{font-size:12px;color:var(--muted);font-weight:700}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.review-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+.review-head h2{margin:0;font-size:20px}
+.review-count{padding:6px 10px;border-radius:999px;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:900}
+.empty-review{padding:22px;text-align:center;color:var(--green);background:var(--green-soft);border:1px solid #bfe5d7;border-radius:18px;font-weight:850}
+.review-list{display:flex;flex-direction:column;gap:12px}
+.review-card{padding:18px;border-left:5px solid #d95f5f}
+.review-title{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.review-title strong{font-size:16px}
+.review-prompt{margin:8px 0 14px;overflow-wrap:anywhere}
+.answer-line{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.answer-chip{padding:7px 10px;border-radius:10px;background:#f1f3f8;color:#4b5568;font-weight:800}
+.answer-chip.good{background:var(--green-soft);color:var(--green)}
+.answer-chip.bad{background:var(--red-soft);color:var(--red)}
+.review-options{margin-top:12px;display:grid;gap:6px;color:#566179;font-size:14px}
+.review-options div{padding:7px 9px;border-radius:9px;background:#f8f9fc}
+.review-options div.good{background:var(--green-soft);color:var(--green);font-weight:800}
+.footer{position:relative;z-index:1;padding:0 0 28px;color:#8a94a6;text-align:center;font-size:12px}
+@media(max-width:820px){.hero{align-items:flex-start;flex-direction:column}.hero-stats{justify-content:flex-start}.setup-grid{grid-template-columns:1fr}.setup-side{position:static}.result-grid{grid-template-columns:1fr;text-align:center}.score-ring{margin:0 auto}.result-stats{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:620px){.container{width:min(100% - 22px,1100px)}.segmented{grid-template-columns:1fr}.category-grid{grid-template-columns:1fr}.count-grid{grid-template-columns:repeat(2,1fr)}.quiz-actions{align-items:stretch;flex-direction:column}.nav-group{width:100%;margin-left:0}.nav-group button{flex:1}.result-stats{grid-template-columns:1fr}.question-meta{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero container">
+    <div>
+      <div class="eyebrow">在线题库</div>
+      <h1>中学英语课程与教学论<br>自测题库</h1>
+      <p class="subtitle">支持常规选择题专项训练、随机抽题、即时判分与错题回顾。</p>
+    </div>
+    <div class="hero-stats" aria-label="题库统计">
+      <div class="stat-pill"><b id="totalCount">0</b><span>题目总数</span></div>
+      <div class="stat-pill"><b id="judgeCount">0</b><span>判断对错</span></div>
+      <div class="stat-pill"><b id="choiceCount">0</b><span>常规选择</span></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="setupView" class="view active" aria-labelledby="setupTitle">
+      <div class="setup-grid">
+        <div class="setup-main panel">
+          <div>
+            <h2 id="setupTitle" class="section-title"><span class="num">01</span>选择练习范围</h2>
+            <div class="segmented" role="radiogroup" aria-label="题型范围">
+              <input type="radio" name="qtype" id="typeAll" value="all" checked>
+              <label for="typeAll"><b>全部题库</b><span>两类题目混合练习</span></label>
+              <input type="radio" name="qtype" id="typeJudgment" value="judgment">
+              <label for="typeJudgment"><b>判断对错</b><span>考查政策法规与课标理解</span></label>
+              <input type="radio" name="qtype" id="typeChoice" value="choice">
+              <label for="typeChoice"><b>常规选择题</b><span>考查英语教学论专项</span></label>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="section-title"><span class="num">02</span>选择知识分类</h2>
+            <div class="category-grid" aria-label="知识分类">
+              <div class="check-card">
+                <input class="category-check" type="checkbox" id="catPolicy" value="政策法规类" checked>
+                <label for="catPolicy">政策法规<small>0 题</small></label>
+              </div>
+              <div class="check-card">
+                <input class="category-check" type="checkbox" id="catStandard" value="课标理解类" checked>
+                <label for="catStandard">课标理解<small>0 题</small></label>
+              </div>
+              <div class="check-card">
+                <input class="category-check" type="checkbox" id="catEnglish" value="英语教学论" checked>
+                <label for="catEnglish">英语教学论<small>0 题</small></label>
+              </div>
+            </div>
+            <p class="help">可组合题型与分类，例如：仅练“判断对错 + 课标理解”。</p>
+          </div>
+
+          <div>
+            <h2 class="section-title"><span class="num">03</span>设置题量与顺序</h2>
+            <div class="count-grid" role="radiogroup" aria-label="题量">
+              <div class="count-choice">
+                <input type="radio" name="countMode" id="countAll" value="all" checked>
+                <label for="countAll">全部</label>
+              </div>
+              <div class="count-choice">
+                <input type="radio" name="countMode" id="countTen" value="ten">
+                <label for="countTen">10 题</label>
+              </div>
+              <div class="count-choice">
+                <input type="radio" name="countMode" id="countTwenty" value="twenty">
+                <label for="countTwenty">20 题</label>
+              </div>
+              <div class="count-choice">
+                <input type="radio" name="countMode" id="countCustom" value="custom">
+                <label for="countCustom">自定义</label>
+              </div>
+            </div>
+            <div id="customWrap" class="custom-wrap">
+              <label for="customCount">抽题数量</label>
+              <input id="customCount" type="number" min="1" max="115" value="10" inputmode="numeric">
+              <span>题</span>
+            </div>
+            <div class="switch-row" style="margin-top:12px">
+              <div>
+                <strong>随机打乱题目顺序</strong>
+                <p>每次抽题顺序不同，适合反复刷题。</p>
+              </div>
+              <label class="switch" aria-label="随机打乱题目顺序">
+                <input id="shuffleToggle" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="setup-side panel" aria-label="开始测试">
+          <div class="pool-box">
+            <span>当前可用题数</span>
+            <b id="poolCount">0</b>
+            <p id="poolHint">正在载入题库…</p>
+          </div>
+          <button id="startBtn" class="start-btn" type="button">开始测试
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="feature-list">
+            <div class="feature"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>作答后立即判分，并标出正确选项。</span></div>
+            <div class="feature"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>测试结束生成得分、正确率与答题统计。</span></div>
+            <div class="feature"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>自动汇总错题，便于针对性复习。</span></div>
+            <!-- <div class="feature"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>所有数据均在本地浏览器运行，无需联网。</span></div> -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="quizView" class="view quiz-shell" aria-labelledby="qPrompt">
+      <div class="quiz-top">
+        <button id="backSetupBtn" class="danger-link" type="button">← 放弃并返回设置</button>
+        <div><span id="quizPosition">第 1 / 1 题</span> · <span id="quizAnswered">已答 0 题</span></div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+
+      <article class="question-panel panel">
+        <div class="question-meta">
+          <div class="badges">
+            <span id="qCategory" class="badge">分类</span>
+            <span id="qType" class="badge">题型</span>
+            <span id="qSource" class="badge">源题</span>
+          </div>
+          <!-- <span class="counter">选择一项后即时判分</span> -->
+        </div>
+        <h2 id="qPrompt" class="prompt"></h2>
+        <div id="optionsBox" class="options"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </article>
+
+      <div class="quiz-actions">
+        <button id="prevBtn" class="secondary-btn" type="button">← 上一题</button>
+        <div class="nav-group">
+          <button id="nextBtn" class="primary-btn" type="button" disabled>下一题</button>
+        </div>
+      </div>
+      <p class="kbd-hint">键盘快捷键：A / B / C / D 选择对应选项</p>
+    </section>
+
+    <section id="resultView" class="view result-shell" aria-labelledby="resultHeading">
+      <div class="result-panel panel">
+        <div class="result-grid">
+          <div id="scoreRing" class="score-ring" role="img" aria-label="测试得分">
+            <div class="score-ring-inner"><b id="scoreText">0分</b><span>测试得分</span></div>
+          </div>
+          <div>
+            <h2 id="resultHeading" class="result-title">成绩报告</h2>
+            <p id="resultMeta" class="result-sub"></p>
+            <div class="result-stats">
+              <div class="mini-stat"><b id="resultCorrect" style="color:#12805c">0</b><span>答对题数</span></div>
+              <div class="mini-stat"><b id="resultWrong" style="color:#c43d3d">0</b><span>答错题数</span></div>
+              <div class="mini-stat"><b id="resultAccuracy" style="color:#3157d5">0%</b><span>正确率</span></div>
+            </div>
+            <div class="result-actions">
+              <button id="retrySameBtn" class="primary-btn" type="button">相同题目再练一次</button>
+              <button id="retryNewBtn" class="secondary-btn" type="button">按当前设置重新抽题</button>
+              <button id="resultSetupBtn" class="secondary-btn" type="button">返回设置</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-head">
+        <h2>错题回顾</h2>
+        <span id="wrongCountBadge" class="review-count">0 道错题</span>
+      </div>
+      <div id="emptyReview" class="empty-review">太棒了！本次测试没有错题。</div>
+      <div id="wrongList" class="review-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer container" id="dataDate"></footer>
+</div>
+
+<script type="application/json" id="question-data">[{"id":"J-政策-01","type":"judgment","category":"政策法规类","sourceNo":1,"prompt":"2019 年 6 月，中共中央、国务院《关于深化教育教学改革全面提高义务教育质量的意见》指出，要强化课堂主阵地作用，切实提高课堂教学质量。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-02","type":"judgment","category":"政策法规类","sourceNo":2,"prompt":"2019 年 6 月，《中共中央 国务院关于深化教育教学改革全面提高义务教育质量的意见》指出，要按照 “四有好老师” 标准，建设高素质专业化教师队伍。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-03","type":"judgment","category":"政策法规类","sourceNo":3,"prompt":"2021 年 7 月，中共中央办公厅、国务院办公厅印发《关于进一步减轻义务教育阶段学生作业负担和校外培训负担的意见》，要求有效减轻义务教育阶段学生过重作业负担和校外培训负担。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-04","type":"judgment","category":"政策法规类","sourceNo":4,"prompt":"2021 年 7 月，中共中央办公厅、国务院办公厅印发《关于进一步减轻义务教育阶段学生作业负担和校外培训负担的意见》，要求初中生书面作业平均完成时间不超过 60 分钟。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-05","type":"judgment","category":"政策法规类","sourceNo":5,"prompt":"2016 年 7 月，国务院《关于统筹推进县域内城乡义务教育一体化改革发展的若干意见》指出，到 2022 年基本消除 56 人以上大班额。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-06","type":"judgment","category":"政策法规类","sourceNo":6,"prompt":"2016 年 7 月，国务院《关于统筹推进县域内城乡义务教育一体化改革发展的若干意见》指出，到 2018 年基本消除 66 人以上大班额。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-07","type":"judgment","category":"政策法规类","sourceNo":7,"prompt":"2016 年 11 月，教育部等 11 部门《关于推进中小学研学旅行的意见》指出，中小学研学旅行遵循教育性、实践性、安全性和公益性原则。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-08","type":"judgment","category":"政策法规类","sourceNo":8,"prompt":"2016 年 11 月，教育部等 11 部门《关于推进中小学研学旅行的意见》指出，中小学研学旅行的组织保障要加强统筹协调、强化督查评价、加强宣传引导。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-09","type":"judgment","category":"政策法规类","sourceNo":9,"prompt":"2017 年，教育部印发的《中小学德育工作指南》指出，其基本原则是坚持正确的方向、坚持遵循规律、坚持协同配合、坚持常态发展。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-10","type":"judgment","category":"政策法规类","sourceNo":10,"prompt":"2017 年，教育部印发的《中小学德育工作指南》指出，德育内容应包括理想信念教育、社会主义核心价值观教育、中华优秀传统文化教育、生态文明教育和心理健康教育。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-11","type":"judgment","category":"政策法规类","sourceNo":11,"prompt":"2019 年，教育部《关于实施全国中小学教师信息技术应用能力提升工程 2.0 的意见》指出，通过示范项目带动各地开展教师信息技术应用能力培训，每人 5 年不少于 100 学时。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-12","type":"judgment","category":"政策法规类","sourceNo":12,"prompt":"2019 年，教育部《关于实施全国中小学教师信息技术应用能力提升工程 2.0 的意见》指出，通过示范项目带动各地开展教师信息技术应用能力培训，实践应用学时不少于 30%。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-13","type":"judgment","category":"政策法规类","sourceNo":13,"prompt":"2019 年，教育部《关于加强和改进新时代基础教育教研工作的意见》指出，深化教研工作改革，突出全面育人研究、加强关键环节研究、创新教研工作方式。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-14","type":"judgment","category":"政策法规类","sourceNo":14,"prompt":"2019 年，教育部《关于加强和改进新时代基础教育教研工作的意见》指出，加强教研队伍建设，严格专业标准、认真遴选配备、促进专业发展。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-15","type":"judgment","category":"政策法规类","sourceNo":15,"prompt":"2019 年，教育部《关于加强初中学业水平考试命题工作的意见》指出，考试命题工作要坚持正确方向，落实立德树人根本任务、依据课程标准科学命题。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-16","type":"judgment","category":"政策法规类","sourceNo":16,"prompt":"2019 年，教育部《关于加强初中学业水平考试命题工作的意见》指出，考试命题工作要提高命题质量、加强队伍建设、完善保障机制。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-17","type":"judgment","category":"政策法规类","sourceNo":17,"prompt":"2021 年，教育部等五部门《关于大力加强中小学线上教育教学资源建设与应用的意见》要求，要坚持育人为本、统筹规划和应用导向的原则。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-18","type":"judgment","category":"政策法规类","sourceNo":18,"prompt":"2021 年，教育部等五部门《关于大力加强中小学线上教育教学资源建设与应用的意见》要求，组织实施中要加强组织领导、狠抓工作落实、注重典型引领。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-19","type":"judgment","category":"政策法规类","sourceNo":19,"prompt":"2021 年，教育部等六部门印发的《义务教育质量评价指南》中的基本原则包括坚持正确方向、坚持育人为本、坚持问题导向、坚持以评促建。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-20","type":"judgment","category":"政策法规类","sourceNo":20,"prompt":"2021 年，教育部等六部门印发的《义务教育质量评价指南》中的评价内容包括县域义务教育质量评价、学校办学质量评价、学生发展质量评价。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-21","type":"judgment","category":"政策法规类","sourceNo":21,"prompt":"2023 年 1 月，教育部等 13 部门《关于健全学校家庭社会协同育人机制的意见》指出，学校充分发挥协同育人主体作用。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-22","type":"judgment","category":"政策法规类","sourceNo":22,"prompt":"2023 年 1 月，教育部等 13 部门《关于健全学校家庭社会协同育人机制的意见》指出，家长切实履行家庭教育主导作用。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-23","type":"judgment","category":"政策法规类","sourceNo":23,"prompt":"2021 年 1 月，教育部办公厅《关于加强中小学生手机管理工作的通知》要求学生可以自由地、不受限制地将手机带入校园。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-24","type":"judgment","category":"政策法规类","sourceNo":24,"prompt":"2021 年 4 月，教育部办公厅《关于加强义务教育学校作业管理的通知》要求教师可以创新作业类型，因此需要给家长布置作业。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-25","type":"judgment","category":"政策法规类","sourceNo":25,"prompt":"2021 年 6 月，教育部办公厅《关于进一步做好义务教育课后服务工作的通知》要求，要保证课后服务时间，提高课后服务质量。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-26","type":"judgment","category":"政策法规类","sourceNo":26,"prompt":"2021 年 8 月，教育部办公厅《关于加强义务教育学校考试管理的通知》要求，要规范考试命题管理，完善学习过程评价。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-27","type":"judgment","category":"政策法规类","sourceNo":27,"prompt":"根据《教育强国建设规划纲要（2024—2035 年）》，到 2027 年，高质量教育体系将全面建成。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-28","type":"judgment","category":"政策法规类","sourceNo":28,"prompt":"2025 年，教育部要求，为减轻学生负担，小学一、二年级可以适当组织期末纸笔考试。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-29","type":"judgment","category":"政策法规类","sourceNo":29,"prompt":"2025 年，教育部办公厅印发的《关于开展基础教育 “规范管理提升年” 行动的通知》中，明确禁止学校以升学率或考试成绩对教师进行考核排名。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-30","type":"judgment","category":"政策法规类","sourceNo":30,"prompt":"深化教育教学改革，要求严格落实 “五育并举”，将德育、体育、美育、劳育全面融入教育教学全过程。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-31","type":"judgment","category":"政策法规类","sourceNo":31,"prompt":"《教育部办公厅关于进一步加强中小学日常考试管理的通知》（2025 年 12 月印发）属于教育部基础教育政策文件，重点压减考试频次、严格命题审核。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-32","type":"judgment","category":"政策法规类","sourceNo":32,"prompt":"《教育部办公厅关于开展中小学阳光招生专项行动（2026 年）的通知》（教基厅函〔2026〕8 号）原文逐字规定 “严禁以面试、简历、竞赛证书等选拔生源”。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-33","type":"judgment","category":"政策法规类","sourceNo":33,"prompt":"深化教育教学改革，要求严格落实 “五育并举”，将德育、体育、美育、劳育全面融入教育教学全过程。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-34","type":"judgment","category":"政策法规类","sourceNo":34,"prompt":"根据 2026 年教育部等五部门印发的《“人工智能 + 教育” 行动计划》，AI 应用只服务于高中阶段理科教学，不覆盖义务教育英语学情分析。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-35","type":"judgment","category":"政策法规类","sourceNo":35,"prompt":"《教育部办公厅关于开展基础教育规范管理巩固年行动的通知》（教基厅函〔2026〕5 号）要求持续整治 “阴阳课表”、节假日违规补课、提前开学、延迟放假等行为。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-36","type":"judgment","category":"政策法规类","sourceNo":36,"prompt":"根据《教育部办公厅关于进一步加强中小学日常考试管理的通知》（2025 年 12 月印发），学校须在新学期开学前将考试计划在校内公示，并报上级教育行政部门备案。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-37","type":"judgment","category":"政策法规类","sourceNo":37,"prompt":"根据《基础教育规范管理负面清单（2026 版）》（教基厅函〔2026〕5 号附件），严禁学校违反教育行政部门统一规定的校历提前开学、延迟放假，利用节假日、寒暑假组织学生集体上课补课。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-政策-38","type":"judgment","category":"政策法规类","sourceNo":38,"prompt":"根据《教育部办公厅关于开展中小学阳光招生专项行动（2026 年）的通知》（教基厅函〔2026〕8 号），学校可通过 “意向登记”“预录取协议” 锁定优质生源，只要不收取 “择校费”“意向金” 即不违规。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-39","type":"judgment","category":"政策法规类","sourceNo":39,"prompt":"根据《教育部办公厅关于开展中小学阳光招生专项行动（2026 年）的通知》（教基厅函〔2026〕8 号），该文件 “逐字规定” 严禁设立重点班、快慢班、实验班，义务教育学校必须全面均衡编班。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-政策-40","type":"judgment","category":"政策法规类","sourceNo":40,"prompt":"根据《教育部办公厅关于进一步加强中小学日常考试管理的通知》（2025 年 12 月印发），严禁向任何组织和个人购买试题、试卷；命题能力不足的学校，由上级教育行政部门组织命题、提供题库供学校选用组卷。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-01","type":"judgment","category":"课标理解类","sourceNo":1,"prompt":"义务教育英语课程体现工具性和人文性的统一，具有基础性、实践性和综合性的特征。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-02","type":"judgment","category":"课标理解类","sourceNo":2,"prompt":"义务教育英语课程总目标是：发展语言能力、培育文化意识、提升思维品质、提高学习能力。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-03","type":"judgment","category":"课标理解类","sourceNo":3,"prompt":"义务教育英语课程内容分三级呈现。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-04","type":"judgment","category":"课标理解类","sourceNo":4,"prompt":"义务教育英语课程内容分七级呈现。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-05","type":"judgment","category":"课标理解类","sourceNo":5,"prompt":"义务教育英语课程内容的主题包括人与自我、人与社会、人与自然三大范畴。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-06","type":"judgment","category":"课标理解类","sourceNo":6,"prompt":"义务教育英语课程内容的主题包括生活与学习、社会服务与人际沟通、自然生态三大范畴。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-07","type":"judgment","category":"课标理解类","sourceNo":7,"prompt":"义务教育英语课程内容的语言知识包括语音、词汇、语法知识。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-08","type":"judgment","category":"课标理解类","sourceNo":8,"prompt":"义务教育英语课程内容的语言知识包括语音、词汇、语法、语篇、语用知识。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-09","type":"judgment","category":"课标理解类","sourceNo":9,"prompt":"义务教育英语课程内容的语言技能包括听、说、读、看、写。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-10","type":"judgment","category":"课标理解类","sourceNo":10,"prompt":"义务教育英语课程内容的语言技能包括听、说、读、写、译。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-11","type":"judgment","category":"课标理解类","sourceNo":11,"prompt":"义务教育英语课程学习策略包括元认知策略、认知策略、交际策略、情感管理策略等。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-12","type":"judgment","category":"课标理解类","sourceNo":12,"prompt":"义务教育英语课程学习策略包括计划、评价、监控、反思和调节等。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-13","type":"judgment","category":"课标理解类","sourceNo":13,"prompt":"义务教育英语学业水平考试是以学业质量标准、课程内容为依据，由教育部组织实施的考试。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-14","type":"judgment","category":"课标理解类","sourceNo":14,"prompt":"义务教育英语学业水平考试命题原则包括导向性、科学性、规范性、适宜性原则。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-15","type":"judgment","category":"课标理解类","sourceNo":15,"prompt":"义务教育英语课程教材编写要坚持思想性原则，落实立德树人根本任务。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-16","type":"judgment","category":"课标理解类","sourceNo":16,"prompt":"义务教育英语课程资源开发要严格遵循教材，不得选用教材以外的素材性资源。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-17","type":"judgment","category":"课标理解类","sourceNo":17,"prompt":"义务教育英语课程教材编写要以单元为主线，严格按课时设计教学活动。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-18","type":"judgment","category":"课标理解类","sourceNo":18,"prompt":"义务教育英语课程资源开发要大力开发和利用数字资源。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-19","type":"judgment","category":"课标理解类","sourceNo":19,"prompt":"义务教育阶段，英语教师要坚持反思，促进自身专业可持续发展。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-20","type":"judgment","category":"课标理解类","sourceNo":20,"prompt":"义务教育阶段，英语教师要研读教材，开展基于学情的精准教学。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-21","type":"judgment","category":"课标理解类","sourceNo":21,"prompt":"《义务教育英语课程标准（2022 年版）》倡导践行英语学习活动观，以主题为引领、以语篇为依托，通过学习理解、应用实践、迁移创新等活动发展学生核心素养。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-22","type":"judgment","category":"课标理解类","sourceNo":22,"prompt":"根据《义务教育英语课程标准（2022 年版）》，小学英语教学应先系统讲授语法规则，再开展语篇交际活动。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-23","type":"judgment","category":"课标理解类","sourceNo":23,"prompt":"根据《义务教育英语课程标准（2022 年版）》，跨学科主题学习为可选项，课时紧张时学校可自行取消。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-24","type":"judgment","category":"课标理解类","sourceNo":24,"prompt":"《义务教育英语课程标准（2022 年版）》明确，学业质量标准是教材编写、教学实施、考试评价的重要依据。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-25","type":"judgment","category":"课标理解类","sourceNo":25,"prompt":"《义务教育英语课程标准（2022 年版）》中，“学习能力” 素养明文将 “数字学习与信息素养” 列为其子项。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-26","type":"judgment","category":"课标理解类","sourceNo":26,"prompt":"《义务教育英语课程标准（2022 年版）》规定，英语语言知识由语音、词汇、语法、语篇、语用五部分组成。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-27","type":"judgment","category":"课标理解类","sourceNo":27,"prompt":"《义务教育英语课程标准（2022 年版）》语言技能含听、说、读、看、写，“看” 指解读图表、海报、视频等多模态语篇。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-28","type":"judgment","category":"课标理解类","sourceNo":28,"prompt":"《义务教育英语课程标准（2022 年版）》三大主题范畴为人与自我、人与社会、人与自然，教学以主题为引领、以语篇为依托。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"J-课标-29","type":"judgment","category":"课标理解类","sourceNo":29,"prompt":"《义务教育英语课程标准（2022 年版）》明文规定：初中英语学业水平考试由省级或地市统一命题，学校不得自主命题实施。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"B"},{"id":"J-课标-30","type":"judgment","category":"课标理解类","sourceNo":30,"prompt":"《义务教育英语课程标准（2022 年版）》倡导 “教 — 学 — 评” 一体化，并鼓励教师合理利用数字技术、丰富英语课程资源。","options":[{"key":"A","text":"正确"},{"key":"B","text":"错误"}],"answer":"A"},{"id":"S-英语-01","type":"choice","category":"英语教学论","sourceNo":1,"prompt":"Which one of the characters do not belong to a good language learner?","options":[{"key":"A","text":"Be creative and experiment with language"},{"key":"B","text":"learns to live with errors and learn from errors"},{"key":"C","text":"recites words without understanding"},{"key":"D","text":"seeks out all opportunities to use the target language"}],"answer":"C"},{"id":"S-英语-02","type":"choice","category":"英语教学论","sourceNo":2,"prompt":"The first of the “natural methods” is ________.","options":[{"key":"A","text":"Direct Method"},{"key":"B","text":"Grammar-translation Method"},{"key":"C","text":"the Audio-lingual Method"},{"key":"D","text":"Situational Language Teaching"}],"answer":"A"},{"id":"S-英语-03","type":"choice","category":"英语教学论","sourceNo":3,"prompt":"Which of the following options is not used to show a lexical item visually? ________","options":[{"key":"A","text":"showing by an object"},{"key":"B","text":"showing a picture"},{"key":"C","text":"showing by miming"},{"key":"D","text":"showing by listing all opposite meaning words"}],"answer":"D"},{"id":"S-英语-04","type":"choice","category":"英语教学论","sourceNo":4,"prompt":"We all know that the teacher needs to know his/her students. In the following items, which one is the most difficult to ascertain? _________","options":[{"key":"A","text":"sex"},{"key":"B","text":"age"},{"key":"C","text":"social background"},{"key":"D","text":"occupation"}],"answer":"C"},{"id":"S-英语-05","type":"choice","category":"英语教学论","sourceNo":5,"prompt":"What are not the causes of an error? ________","options":[{"key":"A","text":"overgeneralization"},{"key":"B","text":"undergeneralization"},{"key":"C","text":"simplification"},{"key":"D","text":"deduced errors"}],"answer":"D"},{"id":"S-英语-06","type":"choice","category":"英语教学论","sourceNo":6,"prompt":"The first and most important step a teacher takes is to determine the ________ of an activity.","options":[{"key":"A","text":"course"},{"key":"B","text":"approach"},{"key":"C","text":"objective"},{"key":"D","text":"correction"}],"answer":"C"},{"id":"S-英语-07","type":"choice","category":"英语教学论","sourceNo":7,"prompt":"Among speaking strategies, which involves using alternatives for words which you do not know?","options":[{"key":"A","text":"Tailoring message to competence"},{"key":"B","text":"Paraphrasing"},{"key":"C","text":"Using fillers and hesitation devices"},{"key":"D","text":"Appealing for help"}],"answer":"B"},{"id":"S-英语-08","type":"choice","category":"英语教学论","sourceNo":8,"prompt":"In your opinion, which one is the most typical macro planning? ____________.","options":[{"key":"A","text":"unit planning"},{"key":"B","text":"half a semester planning"},{"key":"C","text":"one semester planning"},{"key":"D","text":"whole course planning"}],"answer":"D"},{"id":"S-英语-09","type":"choice","category":"英语教学论","sourceNo":9,"prompt":"Who found a strong connection between aptitude and proficiency?","options":[{"key":"A","text":"Gardner"},{"key":"B","text":"Kreshen"},{"key":"C","text":"Terrell"},{"key":"D","text":"Carroll"}],"answer":"A"},{"id":"S-英语-10","type":"choice","category":"英语教学论","sourceNo":10,"prompt":"Learners may be unwilling or even refuse to learn the language of a nation which is ( ) to their country in economy, culture or social progress.","options":[{"key":"A","text":"inferior"},{"key":"B","text":"superior"},{"key":"C","text":"more developed"},{"key":"D","text":"higher"}],"answer":"A"},{"id":"S-英语-11","type":"choice","category":"英语教学论","sourceNo":11,"prompt":"One of the principles of the Direct Method is that classroom instruction was conducted exclusively in the _________ language.","options":[{"key":"A","text":"native"},{"key":"B","text":"another new"},{"key":"C","text":"target"},{"key":"D","text":"first"}],"answer":"C"},{"id":"S-英语-12","type":"choice","category":"英语教学论","sourceNo":12,"prompt":"________ regards language as a system, which deals with the phonological and syntactic features of a language or limits knowing a language to knowing its structural rules and vocabulary.","options":[{"key":"A","text":"The structural view"},{"key":"B","text":"The functional view"},{"key":"C","text":"The interactive view"},{"key":"D","text":"The critical view"}],"answer":"A"},{"id":"S-英语-13","type":"choice","category":"英语教学论","sourceNo":13,"prompt":"________ treats language as a discourse, which focuses on the language nature for meaningful communication with emphasis on the language rules.","options":[{"key":"A","text":"The structural view"},{"key":"B","text":"The functional view"},{"key":"C","text":"The interactive view"},{"key":"D","text":"The critical view"}],"answer":"B"},{"id":"S-英语-14","type":"choice","category":"英语教学论","sourceNo":14,"prompt":"________ theories are concerned with how the mind organizes new information such as habit formation, induction, inference making, hypothesis testing and generalization.","options":[{"key":"A","text":"Test-oriented"},{"key":"B","text":"Quality-oriented"},{"key":"C","text":"Process-oriented"},{"key":"D","text":"Condition-oriented"}],"answer":"C"},{"id":"S-英语-15","type":"choice","category":"英语教学论","sourceNo":15,"prompt":"________ theories emphasize the nature of the human and physical context in which language learning takes place, such as the number of students and the atmosphere.","options":[{"key":"A","text":"Test-oriented"},{"key":"B","text":"Quality-oriented"},{"key":"C","text":"Process-oriented"},{"key":"D","text":"Condition-oriented"}],"answer":"D"},{"id":"S-英语-16","type":"choice","category":"英语教学论","sourceNo":16,"prompt":"The audio-lingual method is the influential result of ________.","options":[{"key":"A","text":"Behaviorist Theory"},{"key":"B","text":"Cognitive Theory"},{"key":"C","text":"Constructivist Theory"},{"key":"D","text":"Social-cultural Theory"}],"answer":"A"},{"id":"S-英语-17","type":"choice","category":"英语教学论","sourceNo":17,"prompt":"________ provided a foundation for constructivism, who believed teaching should be built on what learners already know and engage learners in learning activities.","options":[{"key":"A","text":"Vygotsky"},{"key":"B","text":"Swain"},{"key":"C","text":"Noam Chomsky"},{"key":"D","text":"John Dewey"}],"answer":"D"},{"id":"S-英语-18","type":"choice","category":"英语教学论","sourceNo":18,"prompt":"The development of language teaching methods over the past 100 years has gone through 3 stages: the method era, the anti-method era and ____________.","options":[{"key":"A","text":"the none method era"},{"key":"B","text":"the multi-method era"},{"key":"C","text":"the paradigm era"},{"key":"D","text":"the post-method era"}],"answer":"D"},{"id":"S-英语-19","type":"choice","category":"英语教学论","sourceNo":19,"prompt":"Which one did not exist in the method era? The ____________.","options":[{"key":"A","text":"Grammar Translation Method"},{"key":"B","text":"TPR"},{"key":"C","text":"Silent Way"},{"key":"D","text":"Project-based Learning"}],"answer":"D"},{"id":"S-英语-20","type":"choice","category":"英语教学论","sourceNo":20,"prompt":"Kumaravadivelu visualizes a post-method pedagogy as a three-dimensional system consisting of three pedagogic parameters. Which one of the following is NOT mentioned?","options":[{"key":"A","text":"Particularity"},{"key":"B","text":"Readability"},{"key":"C","text":"Practicability"},{"key":"D","text":"Possibility"}],"answer":"B"},{"id":"S-英语-21","type":"choice","category":"英语教学论","sourceNo":21,"prompt":"________ discusses five main components of communicative competence, namely, linguistic competence, pragmatic competence, discourse competence, strategic competence, and fluency.","options":[{"key":"A","text":"Hedge"},{"key":"B","text":"Hymes"},{"key":"C","text":"Olagoke"},{"key":"D","text":"Stern"}],"answer":"A"},{"id":"S-英语-22","type":"choice","category":"英语教学论","sourceNo":22,"prompt":"Which of the following teachers’ roles was not defined by Chinese researchers?","options":[{"key":"A","text":"Facilitators"},{"key":"B","text":"Guides"},{"key":"C","text":"Assessors"},{"key":"D","text":"Researchers"}],"answer":"C"},{"id":"S-英语-23","type":"choice","category":"英语教学论","sourceNo":23,"prompt":"If we don’t require native-like pronunciation, which one is NOT the real goal of teaching pronunciation? ____________.","options":[{"key":"A","text":"Consistency"},{"key":"B","text":"Intelligibility"},{"key":"C","text":"Accuracy"},{"key":"D","text":"Communicative efficiency"}],"answer":"C"},{"id":"S-英语-24","type":"choice","category":"英语教学论","sourceNo":24,"prompt":"In grammar presentation, the ________ relies on reasoning, analyzing and comparing.","options":[{"key":"A","text":"deductive method"},{"key":"B","text":"inductive method"},{"key":"C","text":"guided discovery method"},{"key":"D","text":"interactive method"}],"answer":"A"},{"id":"S-英语-25","type":"choice","category":"英语教学论","sourceNo":25,"prompt":"In grammar presentation, ________ refers to the teacher providing learners with authentic language data and inducing the learners to realize grammar rules without any form of explicit explanation.","options":[{"key":"A","text":"deductive method"},{"key":"B","text":"inductive method"},{"key":"C","text":"guided discovery method"},{"key":"D","text":"interactive method"}],"answer":"B"},{"id":"S-英语-26","type":"choice","category":"英语教学论","sourceNo":26,"prompt":"________ emphasized that grammar teaching should be “collocational, constructive, contextual and contrastive” (short for 4C rules).","options":[{"key":"A","text":"Ur"},{"key":"B","text":"Brown"},{"key":"C","text":"Pennington"},{"key":"D","text":"Celce-Murcia"}],"answer":"C"},{"id":"S-英语-27","type":"choice","category":"英语教学论","sourceNo":27,"prompt":"In grammar mechanical practice, ________ means students substitute a part in a structure so that they get to know how that part functions in a sentence.","options":[{"key":"A","text":"meaningful practice"},{"key":"B","text":"mechanical practice"},{"key":"C","text":"substitution drill"},{"key":"D","text":"transformation drill"}],"answer":"C"},{"id":"S-英语-28","type":"choice","category":"英语教学论","sourceNo":28,"prompt":"In grammar mechanical practice, ________ means students change a given structure in a way so that they are exposed to another similar structure.","options":[{"key":"A","text":"meaningful practice"},{"key":"B","text":"mechanical practice"},{"key":"C","text":"substitution drill"},{"key":"D","text":"transformation drill"}],"answer":"D"},{"id":"S-英语-29","type":"choice","category":"英语教学论","sourceNo":29,"prompt":"________ of a word or a lexical item refers to those words that we use to label things as regards real objects, such as a name or a sign, etc. in the physical world.","options":[{"key":"A","text":"denotative meaning"},{"key":"B","text":"connotative meaning"},{"key":"C","text":"synonyms"},{"key":"D","text":"collocations"}],"answer":"A"},{"id":"S-英语-30","type":"choice","category":"英语教学论","sourceNo":30,"prompt":"________ derives from a mix of cultural, political, and historical sources, and learners will be aware of this phenomenon in their own language.","options":[{"key":"A","text":"denotative meaning"},{"key":"B","text":"connotative meaning"},{"key":"C","text":"synonyms"},{"key":"D","text":"collocations"}],"answer":"B"},{"id":"S-英语-31","type":"choice","category":"英语教学论","sourceNo":31,"prompt":"________ refer to words that co-occur with high frequency and have been accepted as ways for the use of words.","options":[{"key":"A","text":"denotative meaning"},{"key":"B","text":"connotative meaning"},{"key":"C","text":"synonyms"},{"key":"D","text":"collocations"}],"answer":"D"},{"id":"S-英语-32","type":"choice","category":"英语教学论","sourceNo":32,"prompt":"In listening teaching, which one is not a pre-listening activity?","options":[{"key":"A","text":"Setting the scene"},{"key":"B","text":"predicting the content"},{"key":"C","text":"predicting theme"},{"key":"D","text":"gap-filling"}],"answer":"D"},{"id":"S-英语-33","type":"choice","category":"英语教学论","sourceNo":33,"prompt":"Which one is NOT a characteristic in a successful speaking task? ____________.","options":[{"key":"A","text":"Maximum foreign talk"},{"key":"B","text":"Even participation"},{"key":"C","text":"Minimum foreign talk"},{"key":"D","text":"High motivation"}],"answer":"C"},{"id":"S-英语-34","type":"choice","category":"英语教学论","sourceNo":34,"prompt":"Which one is NOT a pre-reading activity? ___________.","options":[{"key":"A","text":"Predicting"},{"key":"B","text":"Activating existing knowledge"},{"key":"C","text":"Providing background information"},{"key":"D","text":"Scanning"}],"answer":"D"},{"id":"S-英语-35","type":"choice","category":"英语教学论","sourceNo":35,"prompt":"In listening, we can predict based on the following items EXCEPT _________.","options":[{"key":"A","text":"the title"},{"key":"B","text":"vocabulary"},{"key":"C","text":"visual clues or pictures"},{"key":"D","text":"scripts"}],"answer":"D"},{"id":"S-英语-36","type":"choice","category":"英语教学论","sourceNo":36,"prompt":"In reading, ________ means reading quickly to get the gist, i.e. the main idea of the text.","options":[{"key":"A","text":"skimming"},{"key":"B","text":"scanning"},{"key":"C","text":"information transferring"},{"key":"D","text":"comprehending"}],"answer":"A"},{"id":"S-英语-37","type":"choice","category":"英语教学论","sourceNo":37,"prompt":"In reading, ________ means to read to locate specific information.","options":[{"key":"A","text":"skimming"},{"key":"B","text":"scanning"},{"key":"C","text":"information transferring"},{"key":"D","text":"comprehending"}],"answer":"B"},{"id":"S-英语-38","type":"choice","category":"英语教学论","sourceNo":38,"prompt":"For any piece of writing, ________ is the final stage before one hands in the final draft. In this stage, students should be guided to read their writing for any mistakes in grammar, spelling, and punctuation.","options":[{"key":"A","text":"revising"},{"key":"B","text":"proofreading"},{"key":"C","text":"drafting"},{"key":"D","text":"outlining"}],"answer":"B"},{"id":"S-英语-39","type":"choice","category":"英语教学论","sourceNo":39,"prompt":"In writing, ________ refers to the stage when students start writing freely about the topic following mapping.","options":[{"key":"A","text":"free-writing"},{"key":"B","text":"mapping"},{"key":"C","text":"brainstorming"},{"key":"D","text":"editing"}],"answer":"A"},{"id":"S-英语-40","type":"choice","category":"英语教学论","sourceNo":40,"prompt":"According to the process approach to writing, which of the following is its core step or feature?","options":[{"key":"A","text":"Students memorize sample templates and imitate their structures."},{"key":"B","text":"Classmates review each other’s drafts and provide feedback."},{"key":"C","text":"The teacher provides all the key vocabulary and sentence structures required for writing."},{"key":"D","text":"Students engage in timed writing without any preparation."}],"answer":"B"},{"id":"S-英语-41","type":"choice","category":"英语教学论","sourceNo":41,"prompt":"The structural view of language sees language as ________.","options":[{"key":"A","text":"a system of categories based on the communicative needs of the learner"},{"key":"B","text":"a communicative tool to build up and maintain social relations between people"},{"key":"C","text":"a linguistic system made up of various subsystems"},{"key":"D","text":"a linguistic system and a means for doing things"}],"answer":"C"},{"id":"S-英语-42","type":"choice","category":"英语教学论","sourceNo":42,"prompt":"The principles for good lesson planning include ________.","options":[{"key":"A","text":"aim, preparation, flexibility and linkage"},{"key":"B","text":"aim, variety, flexibility, learnability and linkage"},{"key":"C","text":"aim, micro-planning, macro-planning and flexibility"},{"key":"D","text":"aim, micro-planning, macro-planning and variety"}],"answer":"B"},{"id":"S-英语-43","type":"choice","category":"英语教学论","sourceNo":43,"prompt":"According to the principles of designing writing tasks, which statement is improper?","options":[{"key":"A","text":"The writing task should be authentic."},{"key":"B","text":"Teachers should balance accuracy and fluency."},{"key":"C","text":"Teachers should arrange enough pre-writing preparation."},{"key":"D","text":"Teachers should offer all ideas to students directly."}],"answer":"D"},{"id":"S-英语-44","type":"choice","category":"英语教学论","sourceNo":44,"prompt":"Which of the following statements about the pre-reading, while-reading and post-reading stages in the teaching of reading is correct?","options":[{"key":"A","text":"Skimming and scanning, which focus on global understanding and specific information respectively, are typical while-reading activities."},{"key":"B","text":"The main task of pre-reading is to help students work out, sentence by sentence, the meaning of difficult new words in the text."},{"key":"C","text":"Post-reading activities mainly require students to repeat the text aloud to improve their reading fluency."},{"key":"D","text":"While-reading activities are designed to help students activate their background knowledge and predict the content of the passage."}],"answer":"A"},{"id":"S-英语-45","type":"choice","category":"英语教学论","sourceNo":45,"prompt":"Which of the following statements about classroom management in English teaching is appropriate?","options":[{"key":"A","text":"When managing the class, teachers should strike a balance between maintaining discipline and building a supportive learning atmosphere, and avoid over-controlling students’ learning behaviours."},{"key":"B","text":"Effective classroom management only focuses on dealing with students’ inappropriate behaviours after they occur, rather than on setting clear routines at the beginning of a course."},{"key":"C","text":"Teachers should try to eliminate all disruptive behaviours immediately through appropriate warnings, because minor misbehaviours may quickly develop into serious discipline problems."},{"key":"D","text":"Classroom management is equivalent to classroom discipline, the main goal of which is to restrict students and ensure that the whole class remains quiet all the time."}],"answer":"A"}]</script>
+<script>const DATA = JSON.parse(document.getElementById('question-data').textContent);
+const CATEGORIES = [
+  { key: '政策法规类', short: '政策法规' },
+  { key: '课标理解类', short: '课标理解' },
+  { key: '英语教学论', short: '英语教学论' }
+];
+const TYPE_LABEL = { judgment: '判断对错', choice: '常规选择题' };
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_X = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const setupView = $('setupView'), quizView = $('quizView'), resultView = $('resultView');
+let state = null;
+
+function countBy(filter = {}) {
+  return DATA.filter(q => {
+    if (filter.type && filter.type !== 'all' && q.type !== filter.type) return false;
+    if (filter.categories && !filter.categories.includes(q.category)) return false;
+    return true;
+  }).length;
+}
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function selectedType() { return document.querySelector('input[name="qtype"]:checked').value; }
+function selectedCategories() {
+  return [...document.querySelectorAll('.category-check:checked')].map(el => el.value);
+}
+function selectedCount(poolSize) {
+  const mode = document.querySelector('input[name="countMode"]:checked').value;
+  if (mode === 'all') return poolSize;
+  if (mode === 'ten') return Math.min(10, poolSize);
+  if (mode === 'twenty') return Math.min(20, poolSize);
+  const input = $('customCount');
+  const value = Number.parseInt(input.value, 10);
+  const fallback = Math.min(10, poolSize);
+  if (!Number.isFinite(value)) return fallback;
+  return Math.max(1, Math.min(value, poolSize));
+}
+function refreshTypeCategories() {
+  const type = selectedType();
+  document.querySelectorAll('.category-check').forEach(input => {
+    const n = countBy({ type, categories: [input.value] });
+    input.closest('.check-card').querySelector('small').textContent = `${n} 题`;
+    input.disabled = n === 0;
+    input.checked = n > 0;
+  });
+}
+function refreshPool() {
+  const type = selectedType();
+  const cats = selectedCategories();
+  const pool = countBy({ type, categories: cats });
+  $('poolCount').textContent = pool;
+  $('poolHint').textContent = pool ? '已按当前范围和分类筛选出可用题目。' : '当前组合没有可用题目，请调整范围或分类。';
+  $('customCount').max = Math.max(pool, 1);
+  if (Number($('customCount').value) > pool) $('customCount').value = pool || 1;
+  $('startBtn').disabled = pool === 0;
+  return pool;
+}
+function syncCustomVisibility() {
+  const isCustom = document.querySelector('input[name="countMode"]:checked').value === 'custom';
+  $('customWrap').classList.toggle('show', isCustom);
+  if (isCustom) $('customCount').focus();
+}
+function showView(name) {
+  [setupView, quizView, resultView].forEach(v => v.classList.remove('active'));
+  $(name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function optionText(q, key) {
+  const item = q.options.find(o => o.key === key);
+  return item ? `${item.key}. ${item.text}` : '—';
+}
+function formatDuration(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60), s = total % 60;
+  return m ? `${m} 分 ${String(s).padStart(2, '0')} 秒` : `${s} 秒`;
+}
+function createNewTest() {
+  const pool = DATA.filter(q => {
+    const type = selectedType();
+    if (type !== 'all' && q.type !== type) return false;
+    return selectedCategories().includes(q.category);
+  });
+  if (!pool.length) return;
+  const count = selectedCount(pool.length);
+  const shuffled = $('shuffleToggle').checked ? shuffleArray(pool) : [...pool];
+  state = {
+    config: { type: selectedType(), categories: selectedCategories(), shuffle: $('shuffleToggle').checked },
+    questions: shuffled.slice(0, count),
+    answers: {},
+    current: 0,
+    startedAt: Date.now()
+  };
+  renderQuestion();
+  showView('quizView');
+}
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const answered = state.answers[q.id];
+  const doneCount = Object.keys(state.answers).length;
+  $('quizPosition').textContent = `第 ${state.current + 1} / ${total} 题`;
+  $('quizAnswered').textContent = `已答 ${doneCount} 题`;
+  $('progressFill').style.width = `${(doneCount / total) * 100}%`;
+  $('qCategory').textContent = q.category;
+  $('qType').textContent = TYPE_LABEL[q.type];
+  $('qType').className = `badge type-${q.type}`;
+  $('qSource').textContent = `源题 ${q.sourceNo}`;
+  $('qPrompt').textContent = q.prompt;
+  $('prevBtn').disabled = state.current === 0;
+  $('nextBtn').textContent = state.current === total - 1 ? '查看成绩报告' : '下一题';
+  $('nextBtn').disabled = !answered;
+  const box = $('optionsBox');
+  box.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+    btn.dataset.key = opt.key;
+    btn.innerHTML = `<span class="option-key">${opt.key}</span><span class="option-text"></span><span class="option-status"></span>`;
+    btn.querySelector('.option-text').textContent = opt.text;
+    btn.addEventListener('click', () => answerQuestion(opt.key));
+    box.appendChild(btn);
+  });
+  const feedback = $('feedback');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+  if (answered) paintAnswered(q, answered);
+}
+function paintAnswered(q, chosen) {
+  const correct = q.answer;
+  [...$('optionsBox').children].forEach(btn => {
+    const key = btn.dataset.key;
+    btn.disabled = true;
+    if (key === correct) {
+      btn.classList.add('correct');
+      btn.querySelector('.option-status').textContent = '正确答案';
+    } else if (key === chosen) {
+      btn.classList.add('wrong');
+      btn.querySelector('.option-status').textContent = '你的选择';
+    } else {
+      btn.classList.add('dim');
+    }
+  });
+  const good = chosen === correct;
+  const feedback = $('feedback');
+  feedback.className = `feedback show ${good ? 'good' : 'bad'}`;
+  feedback.innerHTML = '';
+  const icon = document.createElement('span');
+  icon.innerHTML = good ? ICON_CHECK : ICON_X;
+  icon.style.marginRight = '8px';
+  icon.style.display = 'inline-flex';
+  icon.style.verticalAlign = '-3px';
+  const text = document.createElement('span');
+  text.textContent = good ? '回答正确！' : `回答错误。正确答案：${optionText(q, correct)}`;
+  feedback.append(icon, text);
+  $('nextBtn').disabled = false;
+}
+function answerQuestion(key) {
+  const q = state.questions[state.current];
+  if (state.answers[q.id]) return;
+  state.answers[q.id] = key;
+  paintAnswered(q, key);
+  const total = state.questions.length;
+  $('quizAnswered').textContent = `已答 ${Object.keys(state.answers).length} 题`;
+  $('progressFill').style.width = `${(Object.keys(state.answers).length / total) * 100}%`;
+}
+function goNext() {
+  const q = state.questions[state.current];
+  if (state.current === state.questions.length - 1) showResults();
+  if (!state.answers[q.id]) return;
+  else { state.current += 1; renderQuestion(); }
+}
+function goPrev() {
+  if (state.current > 0) { state.current -= 1; renderQuestion(); }
+}
+function showResults() {
+  const total = state.questions.length;
+  const correct = state.questions.filter(q => state.answers[q.id] === q.answer).length;
+  const wrong = total - correct;
+  const accuracy = total ? Math.round((correct / total) * 100) : 0;
+  const duration = formatDuration(Date.now() - state.startedAt);
+  $('scoreRing').style.setProperty('--pct', accuracy);
+  $('scoreText').textContent = `${accuracy}分`;
+  $('resultHeading').textContent = accuracy >= 90 ? '太棒了！本次测试表现非常优秀。' : accuracy >= 75 ? '完成测试，整体掌握良好。' : accuracy >= 60 ? '完成测试，继续保持练习。' : '完成测试，建议重点复习错题。';
+  $('resultMeta').textContent = `共 ${total} 题 · 用时 ${duration} · ${state.config.shuffle ? '已随机打乱' : '未随机打乱'}`;
+  $('resultCorrect').textContent = correct;
+  $('resultWrong').textContent = wrong;
+  $('resultAccuracy').textContent = `${accuracy}%`;
+  $('wrongCountBadge').textContent = `${wrong} 道错题`;
+  const list = $('wrongList');
+  list.innerHTML = '';
+  const wrongQuestions = state.questions.filter(q => state.answers[q.id] !== q.answer);
+  $('emptyReview').style.display = wrongQuestions.length ? 'none' : 'block';
+  wrongQuestions.forEach((q, idx) => {
+    const chosen = state.answers[q.id];
+    const card = document.createElement('article');
+    card.className = 'review-card panel';
+    const title = document.createElement('div');
+    title.className = 'review-title';
+    title.innerHTML = `<strong>错题 ${idx + 1}</strong><span class="badge type-${q.type}">${TYPE_LABEL[q.type]}</span>`;
+    const meta = document.createElement('div');
+    meta.className = 'badges';
+    meta.innerHTML = `<span class="badge">${q.category}</span><span class="badge">源题 ${q.sourceNo}</span>`;
+    const prompt = document.createElement('p');
+    prompt.className = 'review-prompt';
+    prompt.textContent = q.prompt;
+    const line = document.createElement('div');
+    line.className = 'answer-line';
+    line.innerHTML = `<span class="answer-chip bad">你的答案：${chosen ? optionText(q, chosen) : '未作答'}</span><span class="answer-chip good">正确答案：${optionText(q, q.answer)}</span>`;
+    const opts = document.createElement('div');
+    opts.className = 'review-options';
+    q.options.forEach(opt => {
+      const div = document.createElement('div');
+      div.textContent = `${opt.key}. ${opt.text}`;
+      if (opt.key === q.answer) div.classList.add('good');
+      opts.appendChild(div);
+    });
+    card.append(title, meta, prompt, line, opts);
+    list.appendChild(card);
+  });
+  showView('resultView');
+}
+function resetToSetup() {
+  state = null;
+  refreshTypeCategories();
+  refreshPool();
+  showView('setupView');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('totalCount').textContent = DATA.length;
+  $('judgeCount').textContent = countBy({ type: 'judgment' });
+  $('choiceCount').textContent = countBy({ type: 'choice' });
+  $('dataDate').textContent = `题库版本：2026-12-30 · 共 ${DATA.length} 题`;
+  refreshTypeCategories();
+  refreshPool();
+  document.querySelectorAll('input[name="qtype"]').forEach(el => el.addEventListener('change', () => { refreshTypeCategories(); refreshPool(); }));
+  document.querySelectorAll('.category-check').forEach(el => el.addEventListener('change', refreshPool));
+  document.querySelectorAll('input[name="countMode"]').forEach(el => el.addEventListener('change', () => { syncCustomVisibility(); refreshPool(); }));
+  $('customCount').addEventListener('input', refreshPool);
+  $('shuffleToggle').addEventListener('change', refreshPool);
+  $('startBtn').addEventListener('click', createNewTest);
+  $('prevBtn').addEventListener('click', goPrev);
+  $('nextBtn').addEventListener('click', goNext);
+  $('backSetupBtn').addEventListener('click', resetToSetup);
+  $('retrySameBtn').addEventListener('click', () => { state.answers = {}; state.current = 0; state.startedAt = Date.now(); renderQuestion(); showView('quizView'); });
+  $('retryNewBtn').addEventListener('click', () => { if (state?.config) { document.querySelector(`input[name="qtype"][value="${state.config.type}"]`).checked = true; refreshTypeCategories(); document.querySelectorAll('.category-check').forEach(i => i.checked = state.config.categories.includes(i.value)); $('shuffleToggle').checked = state.config.shuffle; refreshPool(); createNewTest(); } });
+  $('resultSetupBtn').addEventListener('click', resetToSetup);
+  document.addEventListener('keydown', (e) => {
+    if (!quizView.classList.contains('active') || !state) return;
+    const key = e.key.toUpperCase();
+    if (!'ABCD'.includes(key)) return;
+    const q = state.questions[state.current];
+    if (state.answers[q.id]) return;
+    if (q.options.some(o => o.key === key)) answerQuestion(key);
+  });
+});</script>
+</body>
+</html>
